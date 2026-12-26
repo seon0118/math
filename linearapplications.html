@@ -116,12 +116,12 @@ small.note{color:#777}
 <div id="bar"><span class="ttl">3-3 應用問題</span>
 <button id="tocBtn">☰ 目錄</button>
 <button id="modeBtn">學生模式</button>
-<button id="askModeBtn" title="教師模式：切換影片與步驟播放器的互動提問">❓ 互動提問：開</button>
+<button id="askModeBtn" title="教師模式：切換互動提問">❓ 提問：開</button>
 <button id="fontBtn">A＋ 放大</button>
 <button id="bmBtn">☆ 書籤</button>
 <button id="fsBtn">⛶ 投影全螢幕</button></div>
 <div id="prog"><i id="progFill"></i></div>
-<div id="toc"><div class="panel"><h2 style="margin:4px 0">目錄（課本 p.203–219）</h2><div id="tocList"></div>
+<div id="toc"><div class="panel"><h2 style="margin:4px 0">目錄</h2><div id="tocList"></div>
 <button onclick="document.getElementById('toc').classList.remove('open')">關閉</button></div></div>
 <main id="book"></main>
 <div id="nav"><button id="prevBtn">◀ 上一頁</button><span class="where" id="where"></span><button id="nextBtn" class="primary">下一頁 ▶</button></div>
@@ -274,7 +274,7 @@ function colorizeSubst(html,info){
   frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
   node.parentNode.replaceChild(frag,node)});
  return d.innerHTML}
-var ROUTE=['讀題圈關鍵','設未知數（寫單位）','找相等關係','列方程式','解方程式','驗算・合理性・寫答案'];
+var ROUTE=['讀題','設未知數','找關係','列式','解方程式','驗算寫答案'];
 function stageIdx(st){
  if(st.routeIdx!=null)return st.routeIdx;
  var t=plainText(st.eq)+' '+plainText(st.say),a=st.anim||'';
@@ -289,14 +289,14 @@ function stageIdx(st){
  return 4}
 function stageLabel(st,label){
  var a=st.anim||'',t=plainText(st.say);
- if(a==='read')return '讀題圈關鍵';
- if(a==='setx')return '設未知數（寫單位）';
- if(a==='relation')return '找相等關係';
- if(a==='map'||a==='milk')return '列方程式';
- if(a==='bal-add'||/同時加|同加上/.test(t))return '等量公理・同加';
- if(a==='bal-sub'||/同時減|同減去/.test(t))return '等量公理・同減';
- if(a==='bal-mul')return '等量公理・同乘';
- if(a==='bal-div')return '等量公理・同除';
+ if(a==='read')return '讀題';
+ if(a==='setx')return '設未知數';
+ if(a==='relation')return '找關係';
+ if(a==='map'||a==='milk')return '列式';
+ if(a==='bal-add'||/同時加|同加上/.test(t))return '兩邊同加';
+ if(a==='bal-sub'||/同時減|同減去/.test(t))return '兩邊同減';
+ if(a==='bal-mul')return '兩邊同乘';
+ if(a==='bal-div')return '兩邊同除';
  return ROUTE[stageIdx(st)]}
 function routeHTML(idx){
  return '<div class="route" aria-label="解題路線圖">'+ROUTE.map(function(r,j){
@@ -338,8 +338,8 @@ function numberLineHTML(info){
 function misPair(st){
  var t=plainText(st.eq)+' '+plainText(st.say),wrong,right,type;
  if(/折/.test(t)&&/0\.\d|乘/.test(t)){wrong='打折就是減幾元，或只乘括號裡第一項';right='幾折乘零點幾，括號整包乘、每一項都乘';type='折扣乘錯'}
- else if(/多出|不足|沒有房間|剩下/.test(t)){wrong='多出／不足正負號寫反';right='多出加、不足減；同一總數兩種表示法相等';type='分配問題正負號'}
- else if(/年後|年前|年齡差|相差.*歲/.test(t)){wrong='只加減一個人的歲數，或以為年齡差會變';right='兩人同時加減相同歲數，年齡差不變';type='年齡問題只加一人'}
+ else if(/多出|不足|沒有房間|剩下/.test(t)){wrong='多出／不足正負號寫反';right='多出加、不足減；同一總數兩種表示法相等';type='分配正負號'}
+ else if(/年後|年前|年齡差|相差.*歲/.test(t)){wrong='只加減一個人的歲數，或以為年齡差會變';right='兩人同時加減相同歲數，年齡差不變';type='年齡只加一人'}
  else if(/時間＝|速率|每小時|順風|逆風/.test(t)){wrong='時間寫成速度除以距離，或單位混用';right='時間＝距離÷速度，單位要一致';type='速率公式混淆'}
  else if(/正整數|不合理|張數|隻數|枚數/.test(t)){wrong='解出小數張數就直接寫答案';right='張數隻數枚數必須是正整數，否則不合理';type='不檢驗情境合理性'}
  else if(/面積|梯形|三角形/.test(t)){wrong='面積公式漏除以 2，或分割漏一塊';right='先寫公式再代入，分割逐塊點名';type='圖形面積漏算'}
@@ -411,7 +411,7 @@ function diagramHTML(st,info){
   if(sides.length>=2){inner='<div><span class="sidebox">'+escHtml(sides[0].trim())+'<small>等號左邊</small></span><span class="eqsign">＝</span><span class="sidebox">'+escHtml(sides.slice(1).join('＝').trim())+'<small>等號右邊</small></span></div>';
    cap=stageIdx(st)===4?'靠攏圖：含未知數的項靠一邊、常數靠另一邊，再合併化簡。':'結構圖：先分清等號左右兩邊，再看這一步變動哪裡。'}
   else{inner='<div><span class="sidebox">'+escHtml(t)+'</span></div>';cap='先看懂這一行的結構，再往下一步。'}}
- return '<div class="diag">'+inner+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>'}
+ return '<div class="diag diag-'+(a||'gen')+'">'+inner+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>'}
 function askCorrectHtml(ask){
  if(ask.fill)return '<i>'+ask.fill.v+'</i> ＝ '+ask.fill.ansHtml;
  var o=ask.opts.filter(function(x){return x.ok})[0];return o?o.html:''}
@@ -420,19 +420,19 @@ function askStatusHtml(ask){
  if(s&&s.done&&s.skipped)return '⏭ 教師跳過提問。正確做法：<b>'+askCorrectHtml(ask)+'</b>';
  if(s&&s.done&&s.revealed)return '💡 已公布正確做法：<b>'+askCorrectHtml(ask)+'</b>（避開迷思：'+escHtml(ask.type)+'）';
  if(s&&s.done)return '✓ 你答對了：<b>'+askCorrectHtml(ask)+'</b>（避開迷思：'+escHtml(ask.type)+'）';
- return '⏸ 先回答下面的迷思問題，答完再繼續往下看。'}
+ return '⏸ 先答提問。'}
 function rowHTML(st,j,now,info,label,extraCls){
  if(st.ask){
   return '<div class="brow askrow'+(now?' now':' done')+'">'
-   +'<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-   +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(st.ask.type):'容易錯的地方')+'</span>'
+   +'<div class="brow-head"><span class="bkind">❓ 提問</span>'
+   +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(st.ask.type):'易錯點')+'</span>'
    +'<span class="bstage">'+ROUTE[stageIdx(st)]+'</span></div>'
    +'<div class="beq ask-q">'+st.ask.q+'</div>'
    +'<div class="ask-status">'+askStatusHtml(st.ask)+'</div></div>'}
  var mis=st.mis||plainText(st.say).indexOf('⚠')>=0;
  return '<div class="brow'+(now?' now':' done')+(mis?' misrow':'')+(extraCls?' '+extraCls:'')+'">'
   +'<div class="brow-head"><span class="bkind">'+escHtml(label)+'</span>'
-  +(mis?'<span class="misbadge">⚠ 迷思提醒</span>':'')
+  +(mis?'<span class="misbadge">⚠ 迷思</span>':'')
   +'<span class="bstage">'+stageLabel(st,label)+'</span></div>'
   +'<div class="beq eq">'+((extraCls&&extraCls.indexOf('qrow')>=0)?colorizeSubst(st.eq,info):eqAligned(colorizeSubst(st.eq,info)))+'</div>'
   +structHTML(st,info)+diagramHTML(st,info)+'</div>'}
@@ -474,7 +474,12 @@ function expandSteps(steps){
  steps.forEach(function(st,idx){
   var prev=steps[idx-1],say=plainText(st.say),eqT=plainText(st.eq);
   st=Object.assign({},st);
-  st.say=String(st.say).replace(/兩邊同加上/g,'等號兩邊同時加上').replace(/兩邊同減去/g,'等號兩邊同時減去')
+  st.say=String(st.say).replace(/^⚠\s*迷思：/,'⚠ ').replace(/^(圈關鍵|找相等關係|列方程式|設未知數)：/,'')
+   .replace(/^設未知數要寫意義和單位：/,'寫意義和單位：').replace(/^設未知數寫單位：/,'寫單位：')
+   .replace(/^先讀題圈關鍵[，：]?/,'').replace(/^寫答案(要回應題目所問並寫單位|含單位)?：/,'答：')
+   .replace(/^回(情境|圖形)驗算/,'驗算').replace(/^代入原(題|情境)驗算/,'代入驗算')
+   .replace(/^由想法(①|②)列方程式：/,'想法$1：').replace(/^由想法(①|②)：/,'想法$1：')
+   .replace(/兩邊同加上/g,'等號兩邊同時加上').replace(/兩邊同減去/g,'等號兩邊同時減去')
    .replace(/兩邊同乘以/g,'等號兩邊同時乘以').replace(/兩邊同除以/g,'等號兩邊同時除以')
    .replace(/兩邊同乘/g,'等號兩邊同時乘').replace(/兩邊同除/g,'等號兩邊同時除')
    .replace(/兩邊同加/g,'等號兩邊同時加').replace(/兩邊同減/g,'等號兩邊同時減');
@@ -487,7 +492,7 @@ function expandSteps(steps){
       var isConst=!/[a-z]/.test(plainText(tm.html));if(isConst)hasConst=true;
       return (tm.sign?' '+tm.sign+' ':'')+'<span class="op-wrap'+(isConst?' const':'')+'" style="animation-delay:'+((termNo++)*0.45)+'s"><span class="op-lab">×'+N+'</span>'+N+'×'+tm.html+'</span>'}).join('')}).join(' ＝ ');
     out.push({eq:exp,anim:'denom',chip:st.chip,
-     say:'先寫完整：等號兩邊同時乘 '+N+'，逐項看——每一項都要乘 '+N+(hasConst?'，橘色常數項也不能漏':'')+'。下一步才逐項化簡。'})}
+     say:'兩邊同時乘 '+N+'，每一項都乘'+(hasConst?'，常數項也不能漏':'')+'。'})}
    /* 移項：先寫兩邊同時加減的完整行 */
    else if(st.anim==='fly'&&st.chip&&plainText(st.chip).indexOf('→')>=0&&!/×|÷/.test(plainText(st.chip))&&prevT.indexOf('＝')>=0){
     var B=String(st.chip).split('→')[1].trim(),sides2=splitTerms(prev.eq);
@@ -495,7 +500,7 @@ function expandSteps(steps){
      var add='<span class="op-add">'+(/^[＋−]/.test(plainText(B))?'':'＋ ')+B+'</span>';
      var opWord=/^−/.test(plainText(B))?'減去 '+plainText(B).slice(1):'加上 '+plainText(B).replace(/^＋/,'');
      out.push({eq:sidesHTML([sides2[0]])+' '+add+' ＝ '+sidesHTML([sides2[1]])+' '+add,anim:/^−/.test(plainText(B))?'bal-sub':'bal-add',
-      say:'先寫完整：等號兩邊同時'+opWord+'，兩邊新加的部分用同色框起來。下一步化簡，看起來就像移項變號。'})}}
+      say:'兩邊同時'+opWord+'。'})}}
    /* 係數化 1／同除：每一邊都除，寫完整 */
    else{
     var pm=prevT.match(/^(−?-?\d+)\s*([a-z])\s*＝\s*(.+)$/),cm=eqT.match(/^([a-z])\s*＝/);
@@ -503,24 +508,25 @@ function expandSteps(steps){
     if(cm&&pm&&pm[2]===cm[1]&&+pm[1].replace('−','-')!==1){
      var coef=pm[1],rhsHtml=splitTerms(prev.eq)[1].map(function(tm){return (tm.sign?' '+tm.sign+' ':'')+tm.html}).join('');
      out.push({eq:'<span class="op-wrap"><span class="op-lab">÷'+coef+'</span>（'+coef+'<i>'+cm[1]+'</i>）÷（'+coef+'）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷'+coef+'</span>（'+rhsHtml+'）÷（'+coef+'）</span>',
-      anim:'bal-div',say:'先寫完整：等號兩邊同時除以 '+coef+'，左邊、右邊每一邊都要除'+(/^−/.test(coef)?'，除以負數符號要變':'')+'。下一步才化簡。'})}
+      anim:'bal-div',say:'兩邊同時除以 '+coef+(/^−/.test(coef)?'，除以負數變號':'')+'。'})}
     else if(cm&&negm&&negm[1]===cm[1]){
      var rhs2=splitTerms(prev.eq)[1].map(function(tm){return (tm.sign?' '+tm.sign+' ':'')+tm.html}).join('');
      out.push({eq:'<span class="op-wrap"><span class="op-lab">÷（−1）</span>（−<i>'+cm[1]+'</i>）÷（−1）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷（−1）</span>（'+rhs2+'）÷（−1）</span>',
-      anim:'bal-div',say:'先寫完整：等號兩邊同時除以 −1，兩邊符號都翻面。下一步才化簡。'})}}}
+      anim:'bal-div',say:'兩邊同時除以 −1，符號翻面。'})}}}
   out.push(st)});
  return out}
 function renderCumulative(boardEl,routeEl,steps,i,infos,labels,extraClsFn,skipFn){
- if(routeEl)routeEl.innerHTML=routeHTML((labels&&labels[i]==='第 1 步'&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(steps[i].anim||'')>=0)?0:stageIdx(steps[i]));
+ if(routeEl)routeEl.innerHTML=routeHTML((labels&&labels[i]==='步驟 1'&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(steps[i].anim||'')>=0)?0:stageIdx(steps[i]));
  var html='';
  for(var j=0;j<=i;j++){if(skipFn&&skipFn(steps[j],j))continue;
-  html+=rowHTML(steps[j],j,j===i,infos?infos[j]:null,labels?labels[j]:('第 '+(j+1)+' 步'),extraClsFn?extraClsFn(j):'')}
+  html+=rowHTML(steps[j],j,j===i,infos?infos[j]:null,labels?labels[j]:('步驟 '+(j+1)),extraClsFn?extraClsFn(j):'')}
+ var prevTop=boardEl.scrollTop,wasNear=boardEl.scrollHeight-prevTop-boardEl.clientHeight<70;
  boardEl.innerHTML=html;
  /* 互動式說明：標記、圖解元素可點選看角色（鍵盤也可聚焦） */
  boardEl.querySelectorAll('.st-chip,.dterm,.termbox,.seg,.sidebox,.op-wrap,.subst-val').forEach(function(el){
   el.classList.add('term-click');el.setAttribute('tabindex','0');el.setAttribute('role','button');
   el.title='點我看這是什麼'});
- boardEl.scrollTop=boardEl.scrollHeight}
+ if(wasNear)boardEl.scrollTop=boardEl.scrollHeight;else boardEl.scrollTop=prevTop}
 
 /* ===== 迷思提問引擎：依每題實際步驟與數字，生成「有同學這樣做…」診斷題 ===== */
 window.__askOn=true;
@@ -564,12 +570,12 @@ function selectAsks(cands,target,n){
  sel.sort(function(a,b){return a.pos-b.pos||b.prio-a.prio});
  return sel.slice(0,4)}
 function makeAsks(vsteps,ctx){
- ctx=ctx||{};var title=ctx.title||'',stem=ctx.stemText||'',n=vsteps.length;
+ ctx=ctx||{};var title=shortTitle(ctx.title||''),stem=ctx.stemText||'',n=vsteps.length;
  var texts=vsteps.map(function(s){return eqText(s.eq)});
  var says=vsteps.map(function(s){return plainText(s.say)});
  var corpus=title+' '+stem+' '+texts.join(' ')+' '+says.join(' ');
  var target=n<=2?2:(n<=4?3:4);
- if(/類似題（易/.test(title))target=Math.min(target,3);
+ if(/類似題/.test(title))target=Math.min(target,3);
  var cands=[];
  function shuffleOpts(list,noShuffle){
   var seen={},out=[];
@@ -580,8 +586,14 @@ function makeAsks(vsteps,ctx){
    for(var j=out.length-1;j>0;j--){seed=(seed*1103515245+12345)>>>0;
     var k=seed%(j+1),t=out[j];out[j]=out[k];out[k]=t}}
   return out}
+ var localSeen={};
  function mk(pos,type,route,prio,q,optList,hint,why,extra){
   extra=extra||{};
+  q=String(q).trim();
+  var seen=window.__askQSeen||(window.__askQSeen={}),qk=plainText(q);
+  if(seen[qk]&&seen[qk]!==title&&!localSeen[qk]&&title&&qk.indexOf(shortTitle(title))<0)
+   q=q.replace(/？$/,'')+'（'+shortTitle(title)+'）？';
+  localSeen[qk]=1;if(!seen[qk])seen[qk]=title||1;
   var o=extra.fill?null:shuffleOpts(optList,extra.noShuffle);
   if(!extra.fill&&!o)return null;
   if(!extra.keepRoute&&(route===1||route===2||route===3))route=4;
@@ -589,12 +601,12 @@ function makeAsks(vsteps,ctx){
    opening:!!extra.opening,ending:!!extra.ending};
   if(extra.drag)a.drag=extra.drag;if(extra.fill)a.fill=extra.fill;
   cands.push(a);return a}
- var isInserted=function(s){return /^先寫完整/.test(plainText(s.say))};
+ var isInserted=function(s){return /^兩邊同時/.test(plainText(s.say))};
  var hasAnim=function(a){return vsteps.some(function(s){return s.anim===a})};
  /* ---- 選擇題影片：先判斷選項，結尾診斷容易被騙的選項 ---- */
  if(ctx.quizOpts&&ctx.quizOpts.opts&&ctx.quizOpts.opts.length>=2){
   var qo=ctx.quizOpts;
-  mk(0,'先判斷再看講解',0,100,'有同學一看到題目就憑感覺選答案。你先判斷：<b>哪一個選項正確？</b>',
+  mk(0,'先判斷再看講解',0,100,'<b>哪個選項正確？</b>',
    qo.opts.map(function(o,i){return {html:o,ok:i===qo.correct,mis:'憑感覺選，沒有逐項檢查',
     fb:(qo.feed&&qo.feed[i])||'再逐項檢查一次。'}}),
    '逐項檢查：把每個選項都想一遍，排除不可能的。',
@@ -602,7 +614,7 @@ function makeAsks(vsteps,ctx){
    {opening:true,noShuffle:true});
   var wi=-1;qo.opts.forEach(function(_,i){if(wi<0&&i!==qo.correct)wi=i});
   if(wi>=0)mk(Math.max(1,Math.min(2,n-1)),'容易被騙的選項',5,60,
-   '有同學選了「'+qo.opts[wi]+'」。這樣對嗎？',
+   '「'+qo.opts[wi]+'」對嗎？',
    [{html:'不對，'+((qo.feed&&qo.feed[wi])||'這個選項不符合題目條件。'),ok:true},
     {html:'對，這個選項正確',ok:false,mis:'被表面數字騙，沒有檢查條件',
      fb:'把這個選項放回題目，逐個條件檢查一次。'}],
@@ -622,7 +634,7 @@ function makeAsks(vsteps,ctx){
       mFracSmall=stemP.match(/比\s*([a-z])\s*的\s*([一二三四五六七八九十\d]+)分之([一二三四五六七八九十\d]+)倍小\s*(\d+)/);
   if(mFracMul){var fmN=+mFracMul[1],fmV=mFracMul[2],fmD=cnNum(mFracMul[3]),fmU=cnNum(mFracMul[4]);
    mk(0,'交換等號兩邊變號',0,92,
-    '有同學列出 <b>'+fmN+' ＝ '+F(fmU,fmD)+'<i>'+fmV+'</i></b>，旁邊的人說「寫反了，未知數要放左邊」。這樣對嗎？',
+    '<b>'+fmN+' ＝ '+F(fmU,fmD)+'<i>'+fmV+'</i></b> 寫反了嗎？',
     [{html:'不對，等號兩邊可以交換，照文字順序 '+fmN+' 在前也可以',ok:true},
      {html:'對，必須改成 '+F(fmU,fmD)+'<i>'+fmV+'</i> ＝ '+fmN+'，不然是錯的',mis:'以為未知數一定要放左邊',fb:'等號表示兩邊一樣大，左右交換還是一樣大。'},
      {html:'不對，應該是 '+fmN+' ＝ '+F(fmD,fmU)+'<i>'+fmV+'</i>',mis:'分數倍數顛倒',fb:fmV+' 的 '+fmD+'分之'+fmU+' 倍是 '+F(fmU,fmD)+fmV+'，分子分母不能顛倒。'}],
@@ -630,7 +642,7 @@ function makeAsks(vsteps,ctx){
     '列式照文字順序寫，等號兩邊交換不用變號；分數倍數的分子分母顛倒才是真的錯。',{opening:true})}
   else if(mFracSmall){var fsV=mFracSmall[1],fsD=cnNum(mFracSmall[2]),fsU=cnNum(mFracSmall[3]),fsN=+mFracSmall[4];
    mk(0,'列式順序寫反',0,92,
-    '有同學把「比 <i>'+fsV+'</i> 的 '+fsD+'分之'+fsU+' 倍小 '+fsN+'」寫成 <b>'+fsN+' − '+F(fsU,fsD)+'<i>'+fsV+'</i></b>。應該寫成什麼？',
+    '「比 <i>'+fsV+'</i> 的 '+fsD+'分之'+fsU+' 倍小 '+fsN+'」寫成 <b>'+fsN+' − '+F(fsU,fsD)+'<i>'+fsV+'</i></b>，對嗎？應該是？',
     [{html:F(fsU,fsD)+'<i>'+fsV+'</i> − '+fsN,ok:true},
      {html:fsN+' − '+F(fsU,fsD)+'<i>'+fsV+'</i>',mis:'列式順序寫反',fb:'先寫 '+fsV+' 的倍數，再小 '+fsN+'；減法順序不能交換。'},
      {html:F(fsU,fsD)+'（<i>'+fsV+'</i> − '+fsN+'）',mis:'把「小」也乘進倍數',fb:'小 '+fsN+' 是最後才減，不是先減再乘倍數。'}],
@@ -638,45 +650,120 @@ function makeAsks(vsteps,ctx){
     '列式逐段照文字順序：先寫倍數、再減 '+fsN+'；順序寫反或把減法乘進倍數，意思就不同了。',{opening:true})}
   else if(mMulMore){var mmV=mMulMore[1],mmA=+mMulMore[2],mmB=+mMulMore[3];
    mk(0,'把「多」也乘進倍數',0,92,
-    '有同學把「比 <i>'+mmV+'</i> 的 '+mmA+' 倍多 '+mmB+'」寫成 <b>'+mmA+'（<i>'+mmV+'</i> ＋ '+mmB+'）</b>。應該寫成什麼？',
+    '「比 <i>'+mmV+'</i> 的 '+mmA+' 倍多 '+mmB+'」寫成 <b>'+mmA+'（<i>'+mmV+'</i> ＋ '+mmB+'）</b>，對嗎？應該是？',
     [{html:mmA+'<i>'+mmV+'</i> ＋ '+mmB,ok:true},
      {html:mmA+'（<i>'+mmV+'</i> ＋ '+mmB+'）',mis:'把「多」也乘進倍數',fb:'多 '+mmB+' 是最後才加，不是先加再乘 '+mmA+' 倍。'},
      {html:mmB+'<i>'+mmV+'</i> ＋ '+mmA,mis:'倍數和常數寫反',fb:mmA+' 是倍數、'+mmB+' 是多出來的常數，位置不能交換。'}],
     '逐段對應：先「'+mmV+' 的 '+mmA+' 倍」，再「多 '+mmB+'」。',
     '列式逐段照文字順序：'+mmA+mmV+'＋'+mmB+'；把多出來的數也乘進倍數，意思就不同了。',{opening:true})}
   else if(mBig)mk(0,'列式順序寫反',0,90,
-   '有同學把「比 <i>'+mBig[1]+'</i> 大 '+mBig[2]+'」寫成 <b>'+mBig[2]+' − <i>'+mBig[1]+'</i></b>。應該寫成什麼？',
+   '「比 <i>'+mBig[1]+'</i> 大 '+mBig[2]+'」寫成 <b>'+mBig[2]+' − <i>'+mBig[1]+'</i></b>，對嗎？應該是？',
    [{html:'<i>'+mBig[1]+'</i> ＋ '+mBig[2],ok:true},
     {html:mBig[2]+' − <i>'+mBig[1]+'</i>',mis:'列式順序寫反',fb:'「比 '+mBig[1]+' 大」是從 '+mBig[1]+' 再往上加，文字誰在前，式子就誰在前。'},
     {html:'<i>'+mBig[1]+'</i> − '+mBig[2],mis:'把「大」寫成減法',fb:'大是加、小是減，先想清楚意思再列式。'}],
    '照文字順序念：比 '+mBig[1]+' 大 '+mBig[2]+'，就是 '+mBig[1]+' 再加 '+mBig[2]+'。',
    '列式照文字順序寫：「比 '+mBig[1]+' 大 '+mBig[2]+'」是 '+mBig[1]+'＋'+mBig[2]+'；順序寫反或把大寫成減，意思就完全不同了。',{opening:true});
   else if(mSmall)mk(0,'列式順序寫反',0,90,
-   '有同學把「比 <i>'+mSmall[1]+'</i> 小 '+mSmall[2]+'」寫成 <b>'+mSmall[2]+' − <i>'+mSmall[1]+'</i></b>。應該寫成什麼？',
+   '「比 <i>'+mSmall[1]+'</i> 小 '+mSmall[2]+'」寫成 <b>'+mSmall[2]+' − <i>'+mSmall[1]+'</i></b>，對嗎？應該是？',
    [{html:'<i>'+mSmall[1]+'</i> − '+mSmall[2],ok:true},
     {html:mSmall[2]+' − <i>'+mSmall[1]+'</i>',mis:'列式順序寫反',fb:'減法順序不能交換：比 '+mSmall[1]+' 小，是從 '+mSmall[1]+' 減 '+mSmall[2]+'。'},
     {html:'<i>'+mSmall[1]+'</i> ＋ '+mSmall[2],mis:'把「小」寫成加法',fb:'小是減、大是加，先想清楚意思再列式。'}],
    '照文字順序念：比 '+mSmall[1]+' 小 '+mSmall[2]+'，就是 '+mSmall[1]+' 減 '+mSmall[2]+'。',
    '列式照文字順序寫：「比 '+mSmall[1]+' 小 '+mSmall[2]+'」是 '+mSmall[1]+'−'+mSmall[2]+'；減法順序寫反，結果完全不同。',{opening:true});
   else if(mDiv)mk(0,'乘除顛倒',0,90,
-   '有同學把「<i>'+mDiv[1]+'</i> 分成 '+mDiv[2]+' 等分」寫成 '+F(mDiv[2],'<i>'+mDiv[1]+'</i>')+'。應該寫成什麼？',
+   '「<i>'+mDiv[1]+'</i> 分成 '+mDiv[2]+' 等分」寫成 '+F(mDiv[2],'<i>'+mDiv[1]+'</i>')+'，對嗎？應該是？',
    [{html:F('<i>'+mDiv[1]+'</i>',mDiv[2]),ok:true},
     {html:F(mDiv[2],'<i>'+mDiv[1]+'</i>'),mis:'乘除顛倒',fb:'被分的量放分子：'+mDiv[1]+' 除以 '+mDiv[2]+'，不是 '+mDiv[2]+' 除以 '+mDiv[1]+'。'},
     {html:'<i>'+mDiv[1]+'</i> − '+mDiv[2],mis:'把平分看成減法',fb:'分成等分是除法，不是減法。'}],
    '想一想：誰被分？被分的量寫在分數線上面。',
    '平分是除法：'+mDiv[1]+' 分成 '+mDiv[2]+' 等分，每一份是 '+mDiv[1]+' 除以 '+mDiv[2]+'；分子分母顛倒就錯了。',{opening:true});
-  else mk(0,'列式順序寫反',0,88,
-   '有同學列式時把文字順序寫反，還把未知數隨便放。列式時應該怎麼做？',
-   [{html:'照文字順序寫，設未知數時寫明意義和單位',ok:true},
-    {html:'數字大的放前面，未知數一定要放右邊',mis:'列式順序寫反',fb:'等號兩邊可以交換，未知數放哪邊都可以；重要的是照文字意思寫。'},
-    {html:'先寫答案，再補式子',mis:'跳過列式直接猜答案',fb:'先把文字逐段對應成算式，答案是解出來的。'}],
-   '逐段對應：已知用橘色、未知用藍框，文字誰在前，式子就誰在前。',
-   '列式照文字順序逐段對應，設未知數要寫明意義與單位；順序寫反，式子的意思就變了。',{opening:true})}
+  else{
+   var ctxAll=title+' '+stem+' '+corpus,dm2=ctxAll.match(/(\d+(?:\.\d+)?)\s*折/),
+       moreM=ctxAll.match(/多出\s*(\d+)/),lessM=ctxAll.match(/不足\s*(\d+)/),fbQ;
+   if(dm2){var dn=+dm2[1],mult=dn>=10?dn/100:dn/10;
+    fbQ={type:'折扣乘錯',q:dn+' 折是乘多少？',
+     opts:[{html:'乘 '+mult,ok:true},
+      {html:'減 '+dn+' 元',mis:'折扣是減幾元',fb:'原價 100 元打 '+dn+' 折是 '+(100*mult)+' 元，不是 '+(100-dn)+' 元。'},
+      {html:'乘 '+dn,mis:'折扣乘錯倍數',fb:'乘 '+dn+' 會變貴；'+dn+' 折是原價的 '+mult+' 倍。'}],
+     hint:'想想原價 100 元打 '+dn+' 折是多少。',why:'幾折乘零點幾：'+dn+' 折乘 '+mult+'，括號整包乘。'}}
+   else if(/年齡|歲/.test(ctxAll))
+    fbQ={type:'年齡差會變',q:'年齡差會變嗎？',
+     opts:[{html:'不會，兩人同時加減相同歲數',ok:true},
+      {html:'會，幾年後差變大',mis:'年齡差會變',fb:'兩人各加相同歲數，相減後差不變。'},
+      {html:'只加大人的年齡',mis:'年齡只加一人',fb:'時間對兩人一樣，幾年後兩人都要加。'}],
+     hint:'用表格寫今年和幾年後兩人的年齡。',why:'兩人同時加減，年齡差不變。'};
+   else if(moreM)
+    fbQ={type:'分配正負號',q:'多出 '+moreM[1]+' 是加還是減？',
+     opts:[{html:'加，總數比乘積多 '+moreM[1],ok:true},
+      {html:'減 '+moreM[1],mis:'多出不足正負號寫反',fb:'多出表示總數比較大，要加；不足才減。'},
+      {html:'不用管正負號',mis:'忽略正負號',fb:'正負號寫反，方程式就變成另一個問題。'}],
+     hint:'總數和乘積誰大？多出是總數大。',why:'同一總數兩種表示法：多出加、不足減。'};
+   else if(lessM)
+    fbQ={type:'分配正負號',q:'不足 '+lessM[1]+' 是加還是減？',
+     opts:[{html:'減，總數比乘積少 '+lessM[1],ok:true},
+      {html:'加 '+lessM[1],mis:'多出不足正負號寫反',fb:'不足表示還差，要減；多出才加。'},
+      {html:'不用管正負號',mis:'忽略正負號',fb:'正負號寫反，方程式就變成另一個問題。'}],
+     hint:'總數和乘積誰大？不足是總數小。',why:'同一總數兩種表示法：多出加、不足減。'};
+   else if(/每小時|速率|順風|逆風|上山|下山|環島|階梯/.test(ctxAll))
+    fbQ={type:'速率公式混淆',q:'時間怎麼算？',
+     opts:[{html:'時間＝距離÷速度',ok:true},
+      {html:'時間＝速度÷距離',mis:'速率公式混淆',fb:'距離 37 公里、速度 10 公里每小時，時間是 37÷10＝3.7 小時。'},
+      {html:'時間＝距離×速度',mis:'速率公式混淆',fb:'距離＝速率×時間，時間要移項用除的。'}],
+     hint:'先寫距離＝速率×時間，再看時間。',why:'時間＝距離÷速度，單位要一致。'};
+   else if(/梯形|三角形/.test(ctxAll))
+    fbQ={type:'圖形面積漏算',q:'梯形、三角形面積要除以 2 嗎？',
+     opts:[{html:'要，公式最後除以 2',ok:true},
+      {html:'不用，底×高就好',mis:'面積公式漏除以 2',fb:'三角形和梯形面積公式最後都要除以 2。'},
+      {html:'只有三角形要',mis:'面積公式漏除以 2',fb:'梯形面積＝（上底＋下底）×高÷2，也要除以 2。'}],
+     hint:'先把面積公式寫完整。',why:'面積兩種算法相等，公式寫完整、分割逐塊算。'};
+   else if(/面積|長方形/.test(ctxAll))
+    fbQ={type:'圖形面積漏算',q:'分割面積，漏一塊可以嗎？',
+     opts:[{html:'不可以，每一塊都要算',ok:true},
+      {html:'可以，答案差不多',mis:'分割漏一塊',fb:'漏一塊等號就不成立，兩種算法不會相等。'},
+      {html:'只算最大塊就好',mis:'分割漏一塊',fb:'逐塊點名，每一塊都要算進去。'}],
+     hint:'逐塊對照圖形點名。',why:'面積兩種算法相等，分割逐塊算。'};
+   else if(/合理|正整數/.test(ctxAll))
+    fbQ={type:'不檢驗情境合理性',q:'張數、隻數可以是小數嗎？',
+     opts:[{html:'不可以，必須是正整數',ok:true},
+      {html:'可以，算多少寫多少',mis:'解出小數就寫答案',fb:'票不能買半張，張數隻數枚數必須是正整數。'},
+      {html:'四捨五入就好',mis:'把解四捨五入',fb:'四捨五入後金額就不等於題目給的總額。'}],
+     hint:'看未知數單位：張、隻、枚能是小數嗎？',why:'解完檢查情境：數量是正整數，否則不合理。'};
+   else if(/糖果|房間|編班|分配|分組|灶/.test(ctxAll))
+    fbQ={type:'分配正負號',q:'同一總數，兩種表示法相等嗎？',
+     opts:[{html:'相等，列成方程式',ok:true},
+      {html:'不相等，各算各的',mis:'沒看出相等關係',fb:'同一批東西兩種分法，總數是同一個，兩式相等。'},
+      {html:'相加等於 0',mis:'相等看成相反數',fb:'相等是兩式一樣大，不是相加為 0。'}],
+     hint:'兩種分法表示的是同一個總數。',why:'找相等關係：同一總數的兩種表示法相等。'};
+   else if(/工程|合作/.test(ctxAll))
+    fbQ={type:'工程速率',q:'甲每天完成幾分之幾？',
+     opts:[{html:'1÷甲單獨天數',ok:true},
+      {html:'甲單獨天數÷1',mis:'工程速率顛倒',fb:'每天完成的是整件工程的幾分之一，用 1 除以天數。'},
+      {html:'兩人天數相加',mis:'把合作看成相加天數',fb:'合作是每天完成量相加，不是天數相加。'}],
+     hint:'工作量＝每天完成量×天數。',why:'工程先算每天完成幾分之幾，合作時相加。'};
+   else if(/相反數/.test(ctxAll))
+    fbQ={type:'相反數看成相等',q:'相反數是相等還是相加為 0？',
+     opts:[{html:'相加等於 0',ok:true},
+      {html:'兩數相等',mis:'相反數寫成相等',fb:'相反數是大小相同、符號相反，相加為 0。'},
+      {html:'相乘等於 0',mis:'相反數看成相乘',fb:'相反數相加為 0，不是相乘。'}],
+     hint:'想想 5 和 −5 的關係。',why:'相反數相加等於 0，列式用相加。'};
+   else if(/票|價|費用|元|捐款|咖啡|麵包|豆腐/.test(ctxAll))
+    fbQ={type:'費用列式',q:'總價怎麼算？',
+     opts:[{html:'單價×數量，各項相加',ok:true},
+      {html:'單價＋數量',mis:'把總價看成相加',fb:'總價是單價乘數量，不是相加。'},
+      {html:'只算最貴的那項',mis:'漏算其他項',fb:'每一項小計都要加進總價。'}],
+     hint:'表格整理單價、數量、小計。',why:'費用用表格：小計相加等於總和。'};
+   else
+    fbQ={type:'列式順序寫反',q:'「'+shortTitle(title)+'」文字順序能寫反嗎？',
+     opts:[{html:'不能，照文字順序逐段對應',ok:true},
+      {html:'可以，數字大的放前面',mis:'列式順序寫反',fb:'等號兩邊可交換，但式子要照文字意思寫。'},
+      {html:'先寫答案，再補式子',mis:'跳過列式直接猜答案',fb:'先逐段對應成算式，答案是解出來的。'}],
+     hint:'文字誰在前，式子就誰在前。',why:'列式照文字順序，設未知數寫明意義與單位。'};
+   mk(0,fbQ.type,0,88,fbQ.q,fbQ.opts,fbQ.hint,fbQ.why,{opening:true})}}
  var fracVar=texts.join(' ').match(/\(([a-z])\/([−-]?\d+)\)\s*＝\s*([−-]?\d+)/);
  if(fracVar){
   var fv=fracVar[1],fd=+fracVar[2].replace('−','-'),fr=+fracVar[3].replace('−','-');
   mk(0,'乘除顛倒',1,92,
-   '有同學解 '+F('<i>'+fv+'</i>',aFmt(fd))+' ＝ '+aFmt(fr)+'，算成 <i>'+fv+'</i> ＝ '+aFmt(fr)+' ÷ '+aFmt(fd)+'。這樣對嗎？<i>'+fv+'</i> 應該是多少？',
+   ''+F('<i>'+fv+'</i>',aFmt(fd))+' ＝ '+aFmt(fr)+'，<i>'+fv+'</i> ＝ '+aFmt(fr)+' ÷ '+aFmt(fd)+' 對嗎？<i>'+fv+'</i> 是多少？',
    [{html:aFmt(fr*fd),ok:true},
     {html:aFracHtml(fr,fd),mis:'乘除顛倒',fb:fv+' 被除以 '+aFmt(fd)+'，要乘回來：兩邊同時乘以 '+aFmt(fd)+'，不是再除一次。'},
     {html:aFmt(-fr*fd),mis:'漏負號',fb:'符號再檢查一次：'+aFmt(fr)+' 乘以 '+aFmt(fd)+' 的正負號。'}],
@@ -685,7 +772,7 @@ function makeAsks(vsteps,ctx){
  if(/判斷|三條件|沒有等號/.test(corpus)&&/一元一次/.test(title+' '+stem+' '+texts[0])
   &&!/等量|驗算|代回/.test(corpus))
   mk(0,'一元一次三條件',0,88,
-   '有同學說：「只要式子裡有 <i>x</i>，就是一元一次方程式。」這樣對嗎？',
+   '有 <i>x</i> 就是一元一次方程式嗎？',
    [{html:'不對，要同時符合：一個未知數、次數 1、有等號',ok:true},
     {html:'對，有 <i>x</i> 就是',mis:'只看未知數，忘了等號和次數',fb:'沒有等號只是「式子」；次數 2 是二次。'},
     {html:'不對，未知數的次數要是 2',mis:'把一次看成二次',fb:'「一次」指未知數的次數是 1。'}],
@@ -697,7 +784,7 @@ function makeAsks(vsteps,ctx){
   var wrongMove=firstKey==='denom'?'先移項':(firstKey==='expand'?'先移項':'先把常數和未知數項合併');
   var others=['denom','expand','fly'].filter(function(k){return k!==firstKey});
   mk(0,'解題順序搞錯',0,80,
-   '有同學一看到這題就想'+wrongMove+'。第一步應該先做什麼？',
+   '第一步先'+wrongMove+'，可以嗎？應該先做什麼？',
    [{html:moves[firstKey],ok:true},
     {html:moves[others[0]],mis:'解題順序搞錯',fb:'先看這題的結構：'+(firstKey==='denom'?'有分母，先去分母最乾淨。':firstKey==='expand'?'有括號，先去括號才看得清每一項。':'沒有分母也沒有括號，直接分類移項。')},
     {html:'直接代數字猜答案',mis:'跳過解題步驟猜答案',fb:'猜的答案沒辦法保證正確，一步一步解最後再驗算。'}],
@@ -707,7 +794,7 @@ function makeAsks(vsteps,ctx){
  if(coefM){
   var ca=+coefM[2],cv=coefM[3];
   mk(0,'把係數看成相加',0,65,
-   '有同學說 <b>'+ca+'<i>'+cv+'</i> 就是 '+ca+' ＋ <i>'+cv+'</i></b>。這樣對嗎？',
+   '<b>'+ca+'<i>'+cv+'</i> 就是 '+ca+' ＋ <i>'+cv+'</i></b> 嗎？',
    [{html:'不對，'+ca+'<i>'+cv+'</i> ＝ '+ca+' × <i>'+cv+'</i>',ok:true},
     {html:'對，'+ca+'<i>'+cv+'</i> ＝ '+ca+' ＋ <i>'+cv+'</i>',mis:'把係數看成相加',fb:'代入 '+cv+'＝3 檢查：'+ca+'×3＝'+(ca*3)+'，但 '+ca+'＋3＝'+(ca+3)+'，不一樣。'},
     {html:'不對，'+ca+'<i>'+cv+'</i> 是 <i>'+cv+'</i> 的 '+ca+' 次方',mis:'把係數看成次數',fb:'係數是乘的倍數，次數寫在右上角，兩者不同。'}],
@@ -717,14 +804,14 @@ function makeAsks(vsteps,ctx){
  if(likeM){
   var la=+likeM[2],lv=likeM[3],lb=+likeM[4];
   mk(0,'合併不同類項',0,60,
-   '有同學把 <b>'+la+'<i>'+lv+'</i> ＋ '+lb+'</b> 合併成 <b>'+(la+lb)+'<i>'+lv+'</i></b>。這樣對嗎？',
+   '<b>'+la+'<i>'+lv+'</i> ＋ '+lb+'</b> 能合併成 <b>'+(la+lb)+'<i>'+lv+'</i></b> 嗎？',
    [{html:'不對，'+la+'<i>'+lv+'</i> 和 '+lb+' 不同類，不能合併',ok:true},
     {html:'對，合併成 '+(la+lb)+'<i>'+lv+'</i>',mis:'合併不同類項',fb:'代入 '+lv+'＝2：左邊 '+(la*2+lb)+'，'+(la+lb)+lv+'＝'+((la+lb)*2)+'，不相等。'},
     {html:'不對，應該合併成 '+(la*lb)+'<i>'+lv+'</i>',mis:'把合併看成相乘',fb:'合併是同類項相加，含 '+lv+' 的項和常數本來就不能合併。'}],
    '只有同類項能合併：含 '+lv+' 的和常數是不同類。',
    '含未知數的項和常數不同類，不能合併；代入數字檢查，兩邊不相等就是錯。',{opening:true})}
  mk(0,'不先看懂題目',0,10,
-  '有同學一看到題目就直接開始算，沒有先分已知和未知。第一步應該先做什麼？',
+  '先分已知、未知，還是直接移項？',
   [{html:'圈出已知數、未知數，弄清楚要求什麼',ok:true},
    {html:'直接移項，算了再說',mis:'不先看懂題目就動手',fb:'先分清哪一項含未知數、哪一項是常數，移項才不會搬錯。'},
    {html:'先寫答案，再補過程',mis:'跳過思考猜答案',fb:'答案是解出來的，最後還要代回原式驗算。'}],
@@ -745,7 +832,7 @@ function makeAsks(vsteps,ctx){
     else{third=A.replace(/[＋−-]/g,'')+'<i>x</i>';thirdMis='把常數看成未知數項';
      thirdFb='常數就是常數，移項不會多出未知數。'}
     mk((j>0&&isInserted(vsteps[j-1]))?j-1:j,'移項忘變號',3,90,
-     '有同學把 <b>'+aTermHtml(A)+'</b> 移到等號另一邊，寫成 <b>'+aTermHtml(A)+'</b>（符號沒變）。這樣對嗎？應該寫成什麼？',
+     '<b>'+aTermHtml(A)+'</b> 移過去還是 <b>'+aTermHtml(A)+'</b>，對嗎？應該是？',
      [{html:aTermHtml(B),ok:true},
       {html:aTermHtml(A),mis:'移項不用變號',fb:'跨過等號，符號要翻面：'+A+' 變 '+B+'。代入驗算就會發現不變號時等號不成立。'},
       {html:third,mis:thirdMis,fb:thirdFb}],
@@ -769,7 +856,7 @@ function makeAsks(vsteps,ctx){
    if(constTerm!==null&&constTerm!==0&&Math.abs(N)>1
       &&Math.abs(N*constTerm-Math.round(N*constTerm))<1e-9)
     mk(j,'去分母漏乘常數項',1,100,
-     '有同學兩邊同乘 '+aFmt(N)+' 時，把常數項 <b>'+constHtml+'</b> 直接抄下來沒有乘。它應該變成多少？',
+     '常數項 <b>'+constHtml+'</b> 不用乘 '+aFmt(N)+'，對嗎？它變多少？',
      [{html:aSigned(Math.round(N*constTerm)),ok:true},
       {html:constHtml,mis:'去分母漏乘常數項',fb:'每一項都要乘，包括常數項；漏乘等於只改天平一部分。'},
       constNum!==null&&Math.abs(constNum)!==Math.abs(N*constTerm)
@@ -779,7 +866,7 @@ function makeAsks(vsteps,ctx){
      '去分母每一項都要乘，常數項乘 '+aFmt(N)+' 變 '+aSigned(Math.round(N*constTerm))+'；漏乘常數是最常見的錯。');
    else if(!isNaN(N))
     mk(j,'去分母漏乘常數項',1,96,
-     '有同學說：「去分母只要乘有分母的項就好，常數不用乘。」這樣對嗎？',
+     '只乘有分母的項，可以嗎？',
      [{html:'不對，每一項都要乘，包括常數項',ok:true},
       {html:'對，只乘有分母的項',mis:'去分母漏乘常數項',fb:'漏乘等於只改天平一部分，等號就不成立了。'},
       {html:'不對，只有含未知數的項要乘',mis:'只乘未知數項',fb:'等號兩邊每一項都要乘，常數和另一邊都不能漏。'}],
@@ -800,7 +887,7 @@ function makeAsks(vsteps,ctx){
      var wrong1=parsed.map(function(p,i){return i===0?{c:outer*p.c,v:p.v}:p});
      var wrong2=parsed.map(function(p,i){return {c:(i===0?outer:-outer)*p.c,v:p.v}});
      mk(j,'分配律漏乘第二項',2,95,
-      '有同學去括號，把 <b>'+aFmt(outer)+'（'+aExprHtml(parsed)+'）</b> 寫成 <b>'+aExprHtml(wrong1)+'</b>。正確應該是？',
+      '<b>'+aFmt(outer)+'（'+aExprHtml(parsed)+'）＝ '+aExprHtml(wrong1)+'</b>，對嗎？正確是？',
       [{html:aExprHtml(correct),ok:true},
        {html:aExprHtml(wrong1),mis:'分配律漏乘第二項',fb:'括號外的 '+aFmt(outer)+' 要乘到每一項，第二項也不能漏。'},
        {html:aExprHtml(wrong2),mis:'第二項符號乘錯',fb:'符號也要一起乘：'+aFmt(outer)+' 乘第二項的符號要算清楚。'}],
@@ -808,7 +895,7 @@ function makeAsks(vsteps,ctx){
       '分配律乘到括號裡的每一項，符號一起乘；只乘第一項或第二項符號乘錯，代入數字就會發現不相等。')}}}
   /* 係數化 1：忘除係數／漏負號（整數解用填空） */
   var coefAsk=function(pos,a,v,b,k){
-   var q='有同學解 <b>'+aFmt(a)+'<i>'+v+'</i> ＝ '+aFmt(b)+'</b>，寫 <i>'+v+'</i> ＝ '+aFmt(b)+'（忘記除以 '+aFmt(a)+'）。<i>'+v+'</i> 應該是多少？';
+   var q='<b>'+aFmt(a)+'<i>'+v+'</i> ＝ '+aFmt(b)+'</b>，<i>'+v+'</i> ＝ '+aFmt(b)+' 對嗎？<i>'+v+'</i> 是多少？';
    var hint=aFmt(a)+'<i>'+v+'</i> 是 '+aFmt(a)+' 乘以 <i>'+v+'</i>，消掉它要用相反的運算，兩邊同時除以 '+aFmt(a)+'。';
    var why='兩邊同時除以 '+aFmt(a)+'，每一邊都要除，得 '+v+'＝'+aFmt(k)+'；忘記除或漏掉負號，代回原式都不成立。';
    if(Number.isInteger(k)&&Math.abs(k)<=99){
@@ -838,7 +925,7 @@ function makeAsks(vsteps,ctx){
    if(om&&om[1]==='−')om=[om[0],'減',om[2]];
    if(om){var op=om[1],num=om[2],rev={加:'減',減:'加',乘:'除',除:'乘'}[op];
     mk(j,'等量只改一邊',3,80,
-     '有同學只在等號左邊'+op+' '+num+'，右邊不動。這樣等號還成立嗎？',
+     '只在左邊'+op+' '+num+'，等號還成立嗎？',
      [{html:'不成立，右邊也要'+op+' '+num,ok:true},
       {html:'成立，左邊改就好',mis:'等量只改一邊',fb:'天平只改一邊就會傾斜，等號不成立。'},
       {html:'不成立，右邊要'+rev+' '+num,mis:'兩邊做相反的事',fb:'兩邊要做相同的事，不是相反的事。'}],
@@ -848,7 +935,7 @@ function makeAsks(vsteps,ctx){
   var sm=eqT.match(/代入\s*([a-z])\s*＝\s*([−-]?\d+)[：:]\s*([−-]?\d+)\s*×\s*（?([−-]?\d+)/);
   if(sm){var sv=sm[1],sval=+sm[2].replace('−','-'),scoef=+sm[3].replace('−','-');
    mk(j,'把係數看成相加',5,75,
-    '有同學代入 <i>'+sv+'</i>＝'+aFmt(sval)+' 時，把 '+aFmt(scoef)+'<i>'+sv+'</i> 算成 '+aFmt(scoef)+' ＋ '+aFmt(sval)+' ＝ '+aFmt(scoef+sval)+'。'+aFmt(scoef)+'<i>'+sv+'</i> 應該是多少？',
+    '<i>'+sv+'</i>＝'+aFmt(sval)+' 時，'+aFmt(scoef)+'<i>'+sv+'</i> ＝ '+aFmt(scoef)+' ＋ '+aFmt(sval)+' 對嗎？應該是多少？',
     [{html:aFmt(scoef*sval),ok:true},
      {html:aFmt(scoef+sval),mis:'代入時把係數相加',fb:scoef+sv+' 是 '+scoef+' 乘以 '+sv+'，代入是乘法不是加法。'},
      {html:aFmt(scoef-sval),mis:'代入時把係數相減',fb:'係數代表乘的倍數，代入要相乘。'}],
@@ -858,7 +945,7 @@ function makeAsks(vsteps,ctx){
   var lm=prevT.match(/(^|[^0-9])(\d+)\s*([a-z])\s*＋\s*(\d+)\s*\3(?![a-z])/);
   if(lm&&j>0){var x1=+lm[2],x2=+lm[4],xv=lm[3];
    mk(j,'合併同類項算錯',4,70,
-    '有同學把 <b>'+x1+'<i>'+xv+'</i> ＋ '+x2+'<i>'+xv+'</i></b> 合併成 <b>'+(x1*x2)+'<i>'+xv+'</i></b>。正確應該是？',
+    '<b>'+x1+'<i>'+xv+'</i> ＋ '+x2+'<i>'+xv+'</i> ＝ '+(x1*x2)+'<i>'+xv+'</i></b>，對嗎？正確是？',
     [{html:(x1+x2)+'<i>'+xv+'</i>',ok:true},
      {html:(x1*x2)+'<i>'+xv+'</i>',mis:'把合併看成相乘',fb:'合併同類項是係數相加：'+x1+'＋'+x2+'。'},
      {html:(x1+x2)+'<i>'+xv+'</i>²',mis:'合併後次數變高',fb:'同類項合併次數不變，還是一次。'}],
@@ -869,7 +956,7 @@ function makeAsks(vsteps,ctx){
   if(rm){var rn=+rm[2].replace('−','-'),rv=rm[3];
    var rpos=(j+1<n&&new RegExp('^'+rv+'\\s*＝\\s*'+rm[2].replace('−','-')).test(texts[j+1].replace(/−/g,'-')))?j+1:j;
    mk(rpos,'交換等號兩邊變號',4,88,
-    '有同學看到 <b>'+aFmt(rn)+' ＝ <i>'+rv+'</i></b>，說寫反了，要改成 <i>'+rv+'</i> ＝ '+aFmt(-rn)+'。這樣對嗎？',
+    '<b>'+aFmt(rn)+' ＝ <i>'+rv+'</i></b> 要改成 <i>'+rv+'</i> ＝ '+aFmt(-rn)+' 嗎？',
     [{html:'不對，交換等號兩邊不用變號，<i>'+rv+'</i> ＝ '+aFmt(rn),ok:true},
      {html:'對，要改成 <i>'+rv+'</i> ＝ '+aFmt(-rn),mis:'交換等號兩邊變號',fb:'變號是「項跨過等號」時才發生；整邊交換，兩邊一樣大，不用變號。'},
      {html:'不對，應該是 <i>'+rv+'</i> ＝ '+aFracHtml(1,rn),mis:'把交換看成倒數',fb:'等號兩邊交換不是取倒數。'}],
@@ -880,7 +967,7 @@ function makeAsks(vsteps,ctx){
    var pair=misPair(st);
    if(pair.type!=='常見迷思')
     mk(j,pair.type,stageIdx(st),40,
-     '有同學這樣想：「'+escHtml(pair.wrong)+'」。這樣對嗎？',
+     '「'+escHtml(pair.wrong)+'」對嗎？',
      [{html:'不對，'+escHtml(pair.right),ok:true},
       {html:'對，'+escHtml(pair.wrong),mis:pair.type,fb:'這正是這一步最容易錯的地方，看下面的圖解對照。'}],
      '看左右對照圖：差別就在這裡。',
@@ -889,41 +976,43 @@ function makeAsks(vsteps,ctx){
 
  /* ---- 應用問題專屬迷思提問 ---- */
  var appPos=function(anims){for(var k=0;k<vsteps.length;k++)if(anims.indexOf(vsteps[k].anim)>=0)return k;return Math.min(1,Math.max(0,n-1))};
- if(/折/.test(corpus))
+ var discM=(title+' '+stem+' '+corpus).match(/(\d+(?:\.\d+)?)\s*折/);
+ if(discM){var dn2=+discM[1],mult2=dn2>=10?dn2/100:dn2/10;
   mk(appPos(['relation','map']),'折扣乘錯',2,99,
-   '有同學說：「打 8 折就是售價減 8 元。」這樣對嗎？打折應該怎麼算？',
-   [{html:'不對，8 折是原售價乘以 0.8，括號整包乘',ok:true},
-    {html:'對，打幾折就減幾元',mis:'折扣是減幾元',fb:'原價 100 元打 8 折是 80 元，不是 92 元。幾折是乘以零點幾。'},
-    {html:'不對，8 折是原售價乘以 8',mis:'折扣乘錯倍數',fb:'乘以 8 會變貴；8 折是原價的 0.8 倍。'}],
-   '想想原價 100 元打 8 折是多少錢。',
-   '幾折就是乘以零點幾：8 折乘 0.8、75 折乘 0.75，括號整包是原售價，每一項都要乘。',{keepRoute:true});
+   dn2+' 折是乘多少？',
+   [{html:'乘 '+mult2+'，括號整包乘',ok:true},
+    {html:'減 '+dn2+' 元',mis:'折扣是減幾元',fb:'原價 100 元打 '+dn2+' 折是 '+(100*mult2)+' 元，不是 '+(100-dn2)+' 元。'},
+    {html:'乘 '+dn2,mis:'折扣乘錯倍數',fb:'乘 '+dn2+' 會變貴；'+dn2+' 折是原價的 '+mult2+' 倍。'}],
+   '想想原價 100 元打 '+dn2+' 折是多少。',
+   '幾折乘零點幾：'+dn2+' 折乘 '+mult2+'，括號整包是原售價，每一項都要乘。',{keepRoute:true})}
+ var allocM=(title+' '+stem+' '+corpus).match(/(多出|不足)\s*(\d+)/);
  if(/多出|不足|沒有房間|剩下.{0,3}間|再加.{0,4}顆/.test(corpus))
-  mk(appPos(['relation','map']),'分配問題正負號',2,98,
-   '有同學列分配問題時，把「多出」和「不足」的正負號寫反。這樣對嗎？應該怎麼判斷？',
+  mk(appPos(['relation','map']),'分配正負號',2,98,
+   allocM?(allocM[1]+' '+allocM[2]+' 是加還是減？'):'多出加、不足減，對嗎？',
    [{html:'不對，多出要加、不足要減，兩種表示法表示同一總數',ok:true},
     {html:'對，多出減、不足加',mis:'多出不足正負號寫反',fb:'多出表示總數比乘積多，要加；不足表示還差，要減。'},
     {html:'不用管正負號，答案一樣',mis:'忽略正負號',fb:'正負號寫反，方程式就變成另一個問題，代入驗算不會相等。'}],
    '想想總數和乘積誰大誰小：多出是總數比較大。',
-   '分配問題先看同一總數的兩種表示法：多出加、不足減，兩式相等列方程式。',{keepRoute:true});
+   '分配先看同一總數的兩種表示法：多出加、不足減，兩式相等列方程式。',{keepRoute:true});
  if(/年齡|歲/.test(corpus)&&/年後|年前/.test(corpus))
   mk(appPos(['relation','map']),'年齡只加一人',2,98,
-   '有同學算幾年後的年齡時，只把大人的年齡加歲數，小孩的沒加。這樣對嗎？',
+   '幾年後，只加大人的年齡，可以嗎？',
    [{html:'不對，兩個人都加相同的歲數，年齡差不變',ok:true},
     {html:'對，小孩年齡不用加',mis:'年齡只加一人',fb:'時間對兩個人一樣流逝，幾年後兩人各加相同的歲數。'},
     {html:'不對，年齡差會跟著變大',mis:'年齡差會變',fb:'兩人同時加相同歲數，差永遠不變。'}],
    '用表格把今年、幾年後兩人的年齡都寫出來。',
-   '年齡問題用表格：兩人同時加減相同歲數，年齡差不變。',{keepRoute:true});
+   '年齡用表格：兩人同時加減相同歲數，年齡差不變。',{keepRoute:true});
  if(/每小時|速率|順風|逆風|上山|下山|環島|階梯/.test(corpus))
   mk(appPos(['relation','map']),'速率公式混淆',2,97,
-   '有同學把時間寫成「速度除以距離」。這樣對嗎？時間應該怎麼算？',
+   '時間＝速度÷距離，對嗎？',
    [{html:'不對，時間＝距離÷速度，單位要一致',ok:true},
     {html:'對，時間＝速度÷距離',mis:'速率公式混淆',fb:'距離 37 公里、速度 10 公里每小時，時間是 37÷10＝3.7 小時。'},
     {html:'時間和距離、速度都沒關係',mis:'忽略速率關係',fb:'距離＝速率×時間，三者互相決定。'}],
    '先寫公式：距離＝速率×時間，再移項看時間。',
-   '速率問題先寫公式與單位：時間＝距離÷速度，公里和公里每小時配對，時間才是小時。',{keepRoute:true});
+   '速率先寫公式與單位：時間＝距離÷速度，公里和公里每小時配對，時間才是小時。',{keepRoute:true});
  if(/合理|正整數|張數|隻數|枚數|雙數/.test(corpus))
   mk(Math.max(0,n-2),'不檢驗情境合理性',5,99,
-   '有同學解出 3.75 張票，就直接把 3.75 張寫成答案。這樣對嗎？',
+   '3.75 張票能當答案嗎？',
    [{html:'不對，張數必須是正整數，解不符合情境表示不合理',ok:true},
     {html:'對，算出來多少就寫多少',mis:'解出小數就寫答案',fb:'票不能買 0.75 張，張數隻數枚數都必須是正整數。'},
     {html:'不對，應該四捨五入成 4 張',mis:'把解四捨五入',fb:'四捨五入後金額就不等於題目給的總額了。'}],
@@ -931,15 +1020,15 @@ function makeAsks(vsteps,ctx){
    '解完要檢查情境：張數隻數枚數必須是正整數，否則付費不合理、此題無解。',{keepRoute:true});
  if(/面積|梯形|三角形|長方形/.test(corpus))
   mk(appPos(['relation','map']),'圖形面積漏算',2,97,
-   '有同學算三角形或梯形面積時忘了除以 2，分割圖還漏了一塊。這樣對嗎？',
+   '面積忘了除以 2、分割漏一塊，可以嗎？',
    [{html:'不對，先寫面積公式，分割逐塊點名，每一塊都要算',ok:true},
     {html:'對，面積不用除以 2',mis:'面積公式漏除以 2',fb:'三角形和梯形面積公式最後都要除以 2。'},
     {html:'漏一塊沒關係，答案差不多',mis:'分割漏一塊',fb:'漏一塊等號就不成立，代入驗算兩種算法不會相等。'}],
    '先把公式寫出來，再逐塊對照圖形點名。',
-   '圖形問題相等關係常是面積兩種算法：公式寫完整、分割逐塊算。',{keepRoute:true});
+   '圖形相等關係常是面積兩種算法：公式寫完整、分割逐塊算。',{keepRoute:true});
  if(/設/.test(corpus)&&n>=4)
   mk(appPos(['setx']),'設未知數不寫單位',1,93,
-   '有同學設未知數時只寫「設 '+ 'x' +'」，不寫它代表什麼、單位是什麼。這樣好嗎？',
+   '只寫「設 x」，夠嗎？',
    [{html:'不好，要寫明意義與單位，選好表示的對象列式才順',ok:true},
     {html:'好，寫 x 就夠了',mis:'設未知數不寫單位',fb:'不知道 x 是價錢還是張數，後面列式和檢查合理性都會出錯。'},
     {html:'不好，未知數一定要設成答案的兩倍',mis:'亂設未知數',fb:'設所問的量或好表示其他量的對象，不用刻意變複雜。'}],
@@ -947,7 +1036,7 @@ function makeAsks(vsteps,ctx){
    '設未知數寫明意義與單位；設便宜的、被比較的對象，其他量比較好表示。',{keepRoute:true});
  if(/相差|分別|各多少|各幾|兩個/.test(corpus))
   mk(Math.max(0,n-2),'只答 x 不答所求',5,92,
-   '有同學解出 x 就交卷，沒有回答題目真正問的量。這樣對嗎？',
+   '解出 x 就交卷，可以嗎？',
    [{html:'不對，要算出所問的每個量，寫單位再寫答案',ok:true},
     {html:'對，x 就是答案',mis:'只答 x 不答所求',fb:'題目可能問相差幾歲、兩個價錢或另一個量，x 不一定是所求。'},
     {html:'不用寫單位，數字對就好',mis:'答案忘寫單位',fb:'單位能幫你檢查合理性，也讓答案完整。'}],
@@ -964,7 +1053,7 @@ function makeAsks(vsteps,ctx){
  if(sol){
   var solHtml=sol.val.indexOf('/')>=0?aFracHtml(+sol.val.split('/')[0].replace('−','-'),+sol.val.split('/')[1]):aFmt(+sol.val.replace('−','-'));
   mk(n,'驗算代回錯的式子',5,100,
-   '算出 <i>'+sol.v+'</i> ＝ '+solHtml+' 後，有同學把答案代回<b>移項後的式子</b>驗算，說「正確」。這樣驗算對嗎？',
+   '<i>'+sol.v+'</i> ＝ '+solHtml+' 代回<b>移項後的式子</b>驗算，可以嗎？',
    [{html:'不對，要代回原方程式，左右相等才算對',ok:true},
     {html:'對，代回移項後的式子就可以',mis:'驗算代回錯的式子',fb:'移項如果錯了，代回移項後的式子當然成立，驗不出錯。'},
     {html:'不用驗算，算完就是答案',mis:'不驗算',fb:'驗算代回原式，才能抓到移項、漏乘這些錯。'}],
@@ -973,7 +1062,7 @@ function makeAsks(vsteps,ctx){
    {ending:true})}
  else if(/除以\s*0|同除以\s*0|c＝0|不能是 0/.test(corpus))
   mk(n,'同除以 0',5,100,
-   '有同學把等號兩邊同除以 0，說這樣可以消掉。這樣對嗎？',
+   '兩邊同除以 0，可以嗎？',
    [{html:'不對，除數不能是 0',ok:true},
     {html:'對，兩邊都除以 0 很公平',mis:'同除以 0',fb:'除以 0 沒有意義，任何數除以 0 都算不出來。'},
     {html:'只除左邊就可以',mis:'等量只改一邊',fb:'只改一邊天平傾斜，而且除以 0 本身就不可以。'}],
@@ -983,7 +1072,7 @@ function makeAsks(vsteps,ctx){
   var isMap=hasAnim('map')||hasAnim('milk')||hasAnim('read')||hasAnim('setx')||hasAnim('relation')||/列式|表格列/.test(title);
   var isJudge=/判斷|三條件/.test(corpus);
   mk(n,'做完不檢查',5,100,
-   '有同學做完就交卷，沒有檢查。最後應該檢查什麼？',
+   isMap?'列式順序檢查了嗎？':(isJudge?'三條件齊了嗎？':'代回原式了嗎？'),
    [{html:isMap?'照文字順序檢查式子，等號兩邊意思是否相同'
      :(isJudge?'一元、一次、有等號，三條件是否齊全':'把答案代回原方程式，左右是否相等'),ok:true},
     {html:'未知數一定要寫在等號左邊',mis:'交換等號兩邊變號',fb:'等號兩邊可以交換，未知數放哪邊都可以。'},
@@ -998,23 +1087,23 @@ function createAskCard(ask,opt){
  opt=opt||{};
  var st=ask._state||(ask._state={tries:0,done:false,hint:false,chosen:-1,wrong:[],fbHtml:'',fbCls:''});
  var card=document.createElement('div');card.className='ask-card';
- card.setAttribute('role','group');card.setAttribute('aria-label','迷思問題：'+ask.type);
+ card.setAttribute('role','group');card.setAttribute('aria-label','提問：'+ask.type);
  var speak=function(t){if(opt.onSpeak)opt.onSpeak(t)};
  var teacherMode=document.body.classList.contains('teacher');
- card.innerHTML='<div class="ask-head"><span class="ask-badge">⚠ 迷思問題</span>'
+ card.innerHTML='<div class="ask-head"><span class="ask-badge">❓ 提問</span>'
   +(opt.label?'<span class="ask-count">'+escHtml(opt.label)+'</span>':'')
-  +'<span class="ask-type">'+(teacherMode?escHtml(ask.type):'容易錯的地方，想一想再選')+'</span></div>'
+  +'<span class="ask-type">'+(teacherMode?escHtml(ask.type):'易錯點')+'</span></div>'
   +'<div class="ask-q">'+ask.q+'</div>'
   +(ask.drag?'<div class="drag-track"><span class="drag-side">等號左邊</span><span class="drag-eq">＝</span>'
     +'<span class="drag-side">等號右邊</span><button type="button" class="drag-chip" aria-label="把這一項拖過等號">'
     +ask.drag.aHtml+'</button></div>'
-    +'<div class="drag-cap">👆 把這一項拖過等號，看看它會變成什麼（也可以直接點選下面的答案）</div>':'')
+    +'<div class="drag-cap">👆 拖過等號，或點答案</div>':'')
   +'<div class="ask-opts"></div>'
   +'<div class="ask-fb" aria-live="polite"></div>'
-  +'<div class="ask-hint">💡 提示：'+ask.hint+'</div>'
-  +'<div class="ask-actions"><button type="button" class="ask-hintbtn">先看提示</button>'
-  +(opt.teacherSkip?'<button type="button" class="ask-skip">跳過提問 ▶</button>':'')
-  +'<button type="button" class="ask-continue primary">'+(opt.continueLabel||'繼續播放 ▶')+'</button></div>';
+  +'<div class="ask-hint">💡 '+ask.hint+'</div>'
+  +'<div class="ask-actions"><button type="button" class="ask-hintbtn">提示</button>'
+  +(opt.teacherSkip?'<button type="button" class="ask-skip">跳過 ▶</button>':'')
+  +'<button type="button" class="ask-continue primary">'+(opt.continueLabel||'繼續 ▶')+'</button></div>';
  var fb=card.querySelector('.ask-fb'),hintDiv=card.querySelector('.ask-hint'),
      contBtn=card.querySelector('.ask-continue'),hintBtn=card.querySelector('.ask-hintbtn'),
      optsDiv=card.querySelector('.ask-opts');
@@ -1022,7 +1111,7 @@ function createAskCard(ask,opt){
  function refresh(){
   fb.innerHTML=st.fbHtml;fb.className='ask-fb '+st.fbCls;
   hintDiv.style.display=st.hint?'block':'none';
-  hintBtn.textContent=st.hint?'提示已打開':'先看提示';hintBtn.disabled=st.hint;
+  hintBtn.textContent='提示';hintBtn.disabled=st.hint;
   contBtn.style.display=st.done?'':'none';
   optsDiv.querySelectorAll('.ask-opt').forEach(function(b,i){
    var o=ask.opts[i];
@@ -1039,15 +1128,15 @@ function createAskCard(ask,opt){
   contBtn.focus({preventScroll:true})}
  function wrongFeedback(mis,fbText){
   st.tries++;
-  var msg='✗ 你選的是「<b>'+escHtml(mis||ask.type)+'</b>」的想法。'+(fbText||'');
+  var msg='✗ 這是「<b>'+escHtml(mis||ask.type)+'</b>」。'+(fbText||'');
   if(st.tries>=3){
-   setFb(msg+'<br>正確做法是：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'no');
-   speak('正確做法是。'+plainText(ask.why));finish(true)}
+   setFb(msg+'<br>正確：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'no');
+   speak('正確。'+plainText(ask.why));finish(true)}
   else if(st.tries===2){
-   st.hint=true;setFb(msg+'<br>看下面的提示，再試一次。','no');refresh();
-   speak('你選的是'+(mis||ask.type)+'的想法。看提示，再想一想。')}
-  else{setFb(msg+'<br>再想一想，再選一次。','no');refresh();
-   speak('你選的是'+(mis||ask.type)+'的想法。再想一想。')}}
+   st.hint=true;setFb(msg+'<br>看提示再試。','no');refresh();
+   speak('這是'+(mis||ask.type)+'。看提示再試。')}
+  else{setFb(msg+'<br>再選一次。','no');refresh();
+   speak('這是'+(mis||ask.type)+'。再選一次。')}}
  function answer(i){
   if(st.done)return;st.chosen=i;var o=ask.opts[i];
   if(o.ok){setFb('✓ <b>答對了！</b>'+ask.why,'ok');
@@ -1168,16 +1257,19 @@ document.addEventListener('keydown',function(e){
 <script>
 /* ===== 元件產生器 ===== */
 var uid=0;
+function shortTitle(t){t=String(t||'').replace(/^🎬\s*/,'').replace(/^▶\s*/,'').trim();
+ t=t.replace(/^數學新視界\s*/,'新視界 ');
+ if(/^(自我評量|歷屆|素養|新視界)/.test(t))t=t.split('：')[0].trim();
+ return t}
 function player(title,steps){var id='pl'+(++uid);PLAYERS[id]=steps;
- return '<div class="player" data-player="'+id+'"><b class="blue">▶ 一步一步看：'+title+'</b>'
+ return '<div class="player" data-player="'+id+'"><b class="blue">▶ '+shortTitle(title)+'</b>'
  +'<div class="stage"><div class="routebox"></div><div class="board"></div><div class="say"></div></div>'
  +'<div class="controls"><button class="prev">◀ 上一步</button><span class="dots"></span>'
  +'<button class="next primary">下一步 ▶</button><button class="auto">自動播放</button><button class="replay">↺ 重播</button></div></div>'}
 var PLAYERS={};
 function ladder(hints){var id='ld'+(++uid);
- var lab=['👀 看圖圈關鍵','🧭 路線圖下一步','✏️ 半成品算式填空'];
- return '<div class="ladder" data-ladder><button class="pinkb open-hint">💡 卡住了？看提示（第 1 層：看圖圈關鍵）</button>'
- +hints.map(function(h,i){return '<div class="step"><b>提示 '+(i+1)+'／'+hints.length+' '+(lab[i]||'')+'：</b>'+h+'</div>'}).join('')+'</div>'}
+ return '<div class="ladder" data-ladder><button class="pinkb open-hint">💡 提示</button>'
+ +hints.map(function(h,i){return '<div class="step"><b>提示 '+(i+1)+'／'+hints.length+'</b> '+h+'</div>'}).join('')+'</div>'}
 function mcq(q,opts,correct,feed,scoreKey){var id='q'+(++uid);FEED[id]=feed;
  return '<div class="quiz" data-mcq data-feed="'+id+'" data-correct="'+correct+'" '+(scoreKey?'data-score="'+scoreKey+'"':'')+'><div>'+q+'</div><div class="opts">'
  +opts.map(function(o,i){return '<button data-i="'+i+'">'+o+'</button>'}).join('')
@@ -1187,9 +1279,9 @@ function fill(q,accept,okMsg,wrongMap,placeholder){var id='f'+(++uid);FILLS[id]=
  return '<div class="quiz" data-fill data-fillid="'+id+'"><div>'+q+'</div><div style="margin:10px 0"><input placeholder="'+(placeholder||'填入答案')+'" aria-label="填空"> <button class="primary check">檢查</button></div><div class="fb"></div></div>'}
 var FILLS={};
 function exHead(n,title,code){return '<div class="ex"><b>例 '+n+'</b><span>'+title+' <small class="tonly">學習內容 '+code+'</small></span></div>'}
-function keyBox(title,body){return '<div class="key"><span class="lab">Key point</span><span>'+title+'</span><div class="box">'+body+'</div></div>'}
-function stuck(q){return '<div class="stuck"><button class="pinkb stuck-btn">🆘 我卡住了</button><div class="msg"><b>先想一想：</b>'+q+'</div></div>'}
-function ansBox(html,label){return '<button class="reveal greenb">'+(label||'作答後看解答')+'</button><div class="ans hintbox"><span class="lab">解答</span><div>'+html+'</div></div>'}
+function keyBox(title,body){return '<div class="key"><span class="lab">重點</span><span>'+title+'</span><div class="box">'+body+'</div></div>'}
+function stuck(q){return '<div class="stuck"><button class="pinkb stuck-btn">🆘 卡住了</button><div class="msg">'+q+'</div></div>'}
+function ansBox(html,label){return '<button class="reveal greenb">'+(label||'看解答')+'</button><div class="ans hintbox"><span class="lab">解答</span><div>'+html+'</div></div>'}
 function pracHead(){return '<div><span class="prac">✏️ 隨堂練習</span></div>'}
 </script>
 <script>
@@ -1230,7 +1322,7 @@ var AELINE='<svg class="fig" viewBox="0 0 560 100" role="img" aria-label="數線
 +'<line x1="30" y1="55" x2="535" y2="55" stroke="#37474f" stroke-width="2.5"/><path d="M522 47 L540 55 L522 63 Z" fill="#37474f"/>'
 +['A','B','C','D','E'].map(function(L,i){var x=80+i*100;return '<circle cx="'+x+'" cy="55" r="5" fill="#29a7df"/><text x="'+x+'" y="34" font-size="19" text-anchor="middle" font-style="italic">'+L+'</text><text x="'+x+'" y="86" font-size="17" text-anchor="middle" font-style="italic">'+L.toLowerCase()+'</text>'}).join('')+'</svg>';
 
-P(203,'章首・應用問題四步驟',
+P(203,'應用問題四步驟',
 '<div class="chap"><div class="big">3-3</div><h1>應用問題</h1><div>❶ 應用問題</div></div>'
 +'<div class="topic"><b>主題 1</b><span>應用問題</span></div>'
 +chat([[0,'這款汽水正在促銷，<b>買 2 瓶打 9 折，只比買 1 瓶多 16 元</b>喔！'],[1,'那我再買一瓶給你喝。'],[0,'謝謝！<b>一瓶原價多少錢？</b>']])
@@ -1241,7 +1333,7 @@ P(203,'章首・應用問題四步驟',
 +'<div><b>3. 解方程式</b><span>利用等量公理或移項法則，解未知數。</span><span class="eq">0.8'+X+'＝16，'+X+'＝20</span></div>'
 +'<div><b>4. 寫答案</b><span>依題意寫出正確答案（含單位）；若解不符合情境的要求，則此題無解。</span><span class="eq">一瓶原價 20 元</span></div></div>'
 +'<div class="qbar">汽水促銷：買 <b>2 瓶打 9 折</b>，只比買 <b>1 瓶多 16 元</b>。一瓶汽水的原價是多少元？</div>'
-+player('汽水原價（四步驟示範）',[
++player('汽水原價',[
  {eq:'已知：2 瓶打 9 折；比 1 瓶多 16 元',say:'先讀題圈關鍵：已知是「2 瓶、9 折、多 16 元」，未知是「一瓶原價」，相等關係藏在「多 16 元」。',anim:'read',diag:segbar([['2 瓶打 9 折的錢',3,'#bfe3f5'],['比 1 瓶多 16 元',2,'#ffe0a3']])},
  {eq:'設每瓶汽水的原價為 '+X+' 元',say:'設未知數要寫意義和單位：'+X+' 是「每瓶原價，單位元」，不是汽水本身。',anim:'setx'},
  {eq:'2 瓶打 9 折 ＝ 2'+X+'×0.9 元',say:'⚠ 迷思：9 折是原價乘以 0.9，不是減 9 元，也不是乘以 9。2 瓶原價 2'+X+'，打折後乘 0.9。',anim:'relation',diag:segbar([['原價 '+X,2,'#bfe3f5'],['原價 '+X,2,'#bfe3f5'],['9 折 ×0.9',2,'#f8bbd9']])},
@@ -1256,11 +1348,11 @@ P(203,'章首・應用問題四步驟',
 +keyBox('解應用問題四步驟','<b>設未知數</b>（寫單位）→<b>列方程式</b>（找相等關係）→<b>解方程式</b>→<b>寫答案</b>（回情境驗算；解不符合情境則無解）。')
 +stuck('「多 16 元」是哪兩個量相減？把「2 瓶打折的錢」和「1 瓶原價」都用 '+X+' 表示出來。'));
 
-P(204,'例 1・數字問題',
-exHead(1,'數字問題','A-7-3')
+P(204,'例 1・數字',
+exHead(1,'數字','A-7-3')
 +'<div class="qbar">已知<b>甲數的 3 倍加 1</b> 等於<b>甲數加 9</b>，求甲數是多少？<span class="tonly blue">（搭配習作 P.63 第 1 題）</span></div>'
 +idea(['甲數的 3 倍加 1 等於甲數加 9。','<span class="eq">甲×3＋1 ＝ 甲＋9</span>'])
-+player('例 1 數字問題',[
++player('例 1 數字',[
  {eq:'已知：3 倍加 1；等於；甲數加 9',say:'圈關鍵：「的 3 倍加 1」先乘再加；「等於」就是等號的位置。',anim:'read',diag:segbar([['甲數的 3 倍',3,'#bfe3f5'],['加 1',1,'#ffe0a3'],['＝',1,'#f8bbd9'],['甲數加 9',3,'#c8e6c9']])},
  {eq:'設甲數為 '+X,say:'設未知數：甲數是 '+X+'（這題沒有單位，但意義要寫清楚）。',anim:'setx'},
  {eq:'甲數的 3 倍加 1 ＝ 3'+X+'＋1',say:'⚠ 迷思：「3 倍加 1」是先乘 3 再加 1，寫 3'+X+'＋1；不能寫成 3（'+X+'＋1），順序不同意思不同。',anim:'relation'},
@@ -1277,11 +1369,11 @@ exHead(1,'數字問題','A-7-3')
 +ladder(['圈關鍵：「乙數減 16」和「乙數的 4 倍少 1」，中間是「等於」。','路線：設乙數 '+X+' → 兩邊各寫成式子 → 移項合併 → 同除以係數。','半成品：'+X+'－16＝4'+X+'－1，移項得 －3'+X+'＝15。'])
 +stuck('「4 倍少 1」是先乘 4 再減 1，還是先減 1 再乘 4？照文字順序寫。'));
 
-P(205,'例 2・費用問題',
-exHead(2,'費用問題','A-7-3')
+P(205,'例 2・費用',
+exHead(2,'費用','A-7-3')
 +'<div class="qbar">好康超市裡，<b>1 盒蛋比 1 盒豆腐貴 60 元</b>，曉君拿了 <b>1 盒蛋和 4 盒豆腐，共付 210 元</b>，請問 1 盒蛋和 1 盒豆腐的價錢分別為多少元？<span class="tonly blue">（搭配習作 P.63 第 2 題）</span></div>'
 +idea(['① 1 盒蛋比 1 盒豆腐貴 60 元。','② 1 盒蛋和 4 盒豆腐，共付 210 元。'])
-+player('例 2 費用問題',[
++player('例 2 費用',[
  {eq:'已知：蛋比豆腐貴 60 元；共付 210 元',say:'圈關鍵：兩個未知價錢，但有「貴 60 元」把它們連起來；相等關係是「總共 210 元」。',anim:'read',diag:dtable(['','單價（元）','數量','小計'],[['豆腐',X,'4','4'+X],['蛋',X+'＋60','1',X+'＋60']])},
  {eq:'設 1 盒豆腐的價錢為 '+X+' 元',say:'設比較便宜、被比較的那個：豆腐 '+X+' 元，蛋就好表示。設錯對象列式會很困難。',anim:'setx'},
  {eq:'1 盒蛋 ＝（'+X+'＋60）元',say:'由想法①：蛋比豆腐貴 60，所以蛋是 '+X+'＋60。⚠ 迷思：不能寫 60－'+X+'，貴是往上加。',anim:'relation'},
@@ -1298,11 +1390,11 @@ exHead(2,'費用問題','A-7-3')
 +ladder(['圈關鍵：全票＝學生票＋150；總共 3550 元。','用表格：學生票 '+X+'×3，全票（'+X+'＋150）×2。','半成品：2（'+X+'＋150）＋3'+X+'＝3550，去括號時 150 也要乘 2。'])
 +stuck('2 張全票是 2×（'+X+'＋150），括號外的 2 要乘到哪幾項？'));
 
-P(206,'例 3・分配問題',
-exHead(3,'分配問題','A-7-3')
+P(206,'例 3・分配',
+exHead(3,'分配','A-7-3')
 +'<div class="qbar">大埔國中新生編班，班級數固定。若<b>每班 25 人，則多出 10 人</b>；若<b>每班 27 人，則不足 20 人</b>。請問班級數為多少班？<span class="tonly blue">（搭配習作 P.64 第 3 題）</span></div>'
 +idea(['① 每班 25 人，多出 10 人：新生人數＝25×班級數＋10','② 每班 27 人，不足 20 人：新生人數＝27×班級數－20','兩者都表示新生人數，所以相等。'])
-+player('例 3 分配問題',[
++player('例 3 分配',[
  {eq:'已知：每班 25 多 10；每班 27 不足 20',say:'圈關鍵：同一個新生總人數，兩種編法。相等關係是「兩種表示法相等」。',anim:'read',diag:segbar([['25×班級數',5,'#bfe3f5'],['多出 10',1,'#ffe0a3']])+'<br>'+segbar([['27×班級數',5,'#c8e6c9'],['不足 20（要減）',1,'#f8bbd9']])},
  {eq:'設班級數有 '+X+' 班',say:'設未知數寫單位：'+X+' 是班級數，單位「班」。',anim:'setx'},
  {eq:'新生人數 ＝ 25'+X+'＋10 ＝ 27'+X+'－20',say:'⚠ 迷思：「多出 10」是加 10，「不足 20」是減 20，正負號不能寫反。兩式都表示新生人數。',anim:'relation'},
@@ -1319,11 +1411,11 @@ exHead(3,'分配問題','A-7-3')
 +ladder(['圈關鍵：同一包糖果，兩種分法表示同一個總數。','第一種：7'+X+'＋4。第二種想一想：加了 44 顆後是 9'+X+'，那原來是多少？','半成品：7'+X+'＋4＝9'+X+'－44（原糖果＝9'+X+'－44）。'])
 +stuck('「再加 44 顆後恰好分完」表示：原糖果＋44＝9'+X+'，所以原糖果要用加還是減 44 表示？'));
 
-P(207,'例 4・折扣問題',
-exHead(4,'折扣問題','A-7-3')
+P(207,'例 4・折扣',
+exHead(4,'折扣','A-7-3')
 +'<div class="qbar">阿樂想在網路上購買一雙限量籃球鞋，但<b>售價比他預算多 1500 元</b>。經過一段時間後，他發現這雙鞋還沒被買走，且變成 <b>8 折出售</b>，這樣就<b>比他預算少 200 元</b>，請問阿樂預算是多少元？<span class="tonly blue">（搭配習作 P.64 第 4 題）</span></div>'
 +idea(['① 原售價比預算多 1500 元：原售價＝預算＋1500','② 變成 8 折出售：新售價＝原售價×0.8','③ 新售價比預算少 200 元：新售價＝預算－200'])
-+player('例 4 折扣問題',[
++player('例 4 折扣',[
  {eq:'已知：售價＝預算＋1500；8 折；比預算少 200',say:'圈關鍵：三個量——預算、原售價、新售價。相等關係是新售價的兩種表示法。',anim:'read',diag:segbar([['預算',4,'#bfe3f5'],['多 1500',2,'#ffe0a3']])+'<br>'+segbar([['新售價（8 折）',4,'#f8bbd9'],['少 200',1,'#c8e6c9']])},
  {eq:'設阿樂的預算為 '+X+' 元',say:'設題目所問的預算為 '+X+' 元，其他量都用 '+X+' 表示。',anim:'setx'},
  {eq:'原售價 ＝ '+X+'＋1500，新售價 ＝（'+X+'＋1500）×0.8',say:'⚠ 迷思：8 折是乘以 0.8，不是減 8 元、不是乘以 8。括號整包是原售價，整包乘 0.8。',anim:'relation'},
@@ -1341,11 +1433,11 @@ exHead(4,'折扣問題','A-7-3')
 +ladder(['圈關鍵：售價＝預算＋2000；75 折是乘以 0.75；新售價＝預算－100。','路線：設預算 '+X+' → 寫原售價 → 整包乘 0.75 → 等於 '+X+'－100。','半成品：（'+X+'＋2000）×0.75＝'+X+'－100，去括號 0.75×2000＝1500。'])
 +stuck('75 折要乘以多少？是 75、7.5，還是 0.75？想想 8 折乘 0.8。'));
 
-P(208,'例 5・圖形問題',
-exHead(5,'圖形問題','A-7-3')
+P(208,'例 5・圖形',
+exHead(5,'圖形','A-7-3')
 +'<div class="qbar">如右圖，四邊形 <i>ACEF</i> 為長方形，已知三角形 <i>BDF</i> 的面積為 18，則 <i>BC</i> 線段的長度為多少？'+GEO5+figcap('圖：A 左上、F 右上、E 右下、C 左下；B 在左邊上，AB＝5；D 在下邊上，CD＝4、DE＝4；AF＝8。橘色 △BDF 面積 18。')+'</div>'
 +idea(['① 長方形 ACEF 面積＝AF 線段長×AC 線段長','② 長方形 ACEF 面積＝△ABF 面積＋△BCD 面積＋△DEF 面積＋△BDF 面積'])
-+player('例 5 圖形問題',[
++player('例 5 圖形',[
  {eq:'已知：AF＝8，AB＝5，CD＝4，DE＝4，△BDF＝18',say:'圈關鍵：長方形面積有兩種算法——直接長乘寬，或切成四塊相加。相等關係就是這兩種算法。',anim:'read',diag:GEO5},
  {eq:'設 BC 線段長為 '+X+'，則 AC ＝ 5＋'+X,say:'設所問的 BC 為 '+X+'，左邊 AC 是 AB 加 BC，就是 5＋'+X+'。',anim:'setx',diag:GEO5},
  {eq:'長方形面積 ＝ 8×（5＋'+X+'）',say:'想法①：寬 AF 是 8，長 AC 是 5＋'+X+'，面積是 8 乘以整包（5＋'+X+'）。',anim:'relation',diag:GEO5},
@@ -1363,11 +1455,11 @@ exHead(5,'圖形問題','A-7-3')
 +stuck('梯形面積公式最後要除以 2，你寫了嗎？「3 倍少 4」順序怎麼寫？'));
 </script>
 <script>
-P(209,'例 6・年齡問題',
-exHead(6,'年齡問題','A-7-3')
+P(209,'例 6・年齡',
+exHead(6,'年齡','A-7-3')
 +'<div class="qbar">今年<b>小妍和媽媽的年齡和是 56 歲</b>，<b>7 年後，媽媽年齡是小妍年齡的 2 倍多 10 歲</b>，請問媽媽和小妍<b>相差多少歲</b>？</div>'
 +idea(['① 今年小妍和媽媽的年齡和是 56 歲。','② 7 年後，媽媽年齡是小妍年齡的 2 倍多 10 歲。','7 年後，兩人各增加 7 歲。'])
-+player('例 6 年齡問題',[
++player('例 6 年齡',[
  {eq:'已知：今年和 56 歲；7 年後媽媽＝小妍×2＋10',say:'圈關鍵：兩個時間點——今年和 7 年後。用表格把兩人兩年的年齡都寫出來。',anim:'read',diag:dtable(['','今年','7 年後'],[['小妍',X,X+'＋7'],['媽媽','56－'+X,'（56－'+X+'）＋7']])},
  {eq:'設今年小妍是 '+X+' 歲，媽媽今年（56－'+X+'）歲',say:'設小妍今年 '+X+' 歲；由想法①，年齡和 56，所以媽媽是 56－'+X+' 歲。',anim:'setx'},
  {eq:'7 年後：小妍 '+X+'＋7，媽媽（56－'+X+'）＋7',say:'⚠ 迷思：7 年後兩個人都加 7 歲，只加一個人就錯了。',anim:'relation',diag:dtable(['','今年','7 年後'],[['小妍',X,X+'＋7'],['媽媽','56－'+X,'63－'+X]])},
@@ -1384,12 +1476,12 @@ exHead(6,'年齡問題','A-7-3')
 +ladder(['圈關鍵：相差 35 歲不會變；5 年前兩人各減 5 歲。','表格：現在小翔 '+X+'、爸爸 '+X+'＋35；5 年前各減 5。','半成品：（'+X+'＋35）－5＝8（'+X+'－5），右邊 8 乘每一項。'])
 +stuck('5 年前，爸爸和小翔各減幾歲？年齡差會不會跟著變？'));
 
-P(210,'例 7・速率問題',
-exHead(7,'速率問題','A-7-3')
+P(210,'例 7・速率',
+exHead(7,'速率','A-7-3')
 +'<div class="qbar">小妍與小翊約定於蘭嶼島上的東清國小<b>同時同方向環島路跑</b>，已知<b>小翊每小時跑 10 公里，小妍每小時跑 8 公里</b>，當小翊跑回終點東清國小時，<b>小妍還離終點 7.4 公里</b>，求環島公路全長多少公里？<span class="tonly blue">（搭配習作 P.65 第 5 題）</span></div>'
 +idea(['① 小翊每小時跑 10 公里，小妍每小時跑 8 公里。','② 當小翊跑回終點時，小妍離終點 7.4 公里。兩人所花的時間相同。'])
 +'<div class="hintbox"><span class="lab">學習時光機</span> 時間＝距離÷速度　<span class="lab">Hint</span> 也可設花了 '+X+' 小時：10'+X+'＝8'+X+'＋7.4，2'+X+'＝7.4，'+X+'＝3.7，環島全長 10×3.7＝37 公里。</div>'
-+player('例 7 速率問題',[
++player('例 7 速率',[
  {eq:'已知：小翊 10 km/h，小妍 8 km/h，差 7.4 km',say:'圈關鍵：同時出發、同時停下比較，兩人花的時間相同——這就是相等關係。單位都是公里和小時。',anim:'read',diag:segbar([['小翊跑完全程',6,'#bfe3f5'],['終點',1,'#f8bbd9']])+'<br>'+segbar([['小妍跑的距離',5,'#c8e6c9'],['離終點 7.4',1,'#ffe0a3']])},
  {eq:'設環島公路全長 '+X+' 公里',say:'設所問的全長為 '+X+' 公里，寫明單位。',anim:'setx'},
  {eq:'小翊時間 '+F(X,10)+' 小時，小妍時間 '+F(X+'－7.4',8)+' 小時',say:'⚠ 迷思：時間＝距離÷速度。小妍跑的距離是全長減 7.4，不是全長加 7.4。',anim:'relation',diag:dtable(['','距離（km）','速度（km/h）','時間（h）'],[['小翊',X,'10',F(X,10)],['小妍',X+'－7.4','8',F(X+'－7.4',8)]])},
@@ -1406,12 +1498,12 @@ exHead(7,'速率問題','A-7-3')
 +ladder(['圈關鍵：上山時間＋下山時間＝2 小時；距離相同，速度不同。','表格：上山時間 '+F(X,3)+'，下山時間 '+F(X,4)+'。','半成品：'+F(X,3)+'＋'+F(X,4)+'＝2，兩邊同乘 12，每一項都要乘，常數 2 也要乘。'])
 +stuck('時間＝距離÷速度。上山和下山的距離一樣嗎？時間一樣嗎？'));
 
-P(211,'例 8・解與情境的合理性',
+P(211,'例 8・合理性',
 '<p>在解完一道應用問題，確定方程式的解無誤之後，還要考慮這個解是否符合該題的情境，我們來看下面的例題。</p>'
-+exHead(8,'解與情境的合理性','A-7-3')
++exHead(8,'合理性','A-7-3')
 +'<div class="qbar">琦瑋和家人去游泳池游泳，買了 <b>4 張全票和若干張優待票</b>，已知<b>一張全票 120 元比一張優待票貴 40 元</b>，琦瑋計算後認為應付 <b>780 元</b>，請問付費 780 元是否合理？<span class="tonly blue">（搭配習作 P.65 第 6 題）</span></div>'
 +idea(['① 一張全票 120 元比一張優待票貴 40 元：優待票＝120－40＝80 元。','② 買 4 張全票和若干張優待票，付 780 元。'])
-+player('例 8 解與情境的合理性',[
++player('例 8 合理性',[
  {eq:'已知：全票 120 元，貴 40 元，4 張全票，付 780 元',say:'圈關鍵：優待票價錢可以先算；未知是優待票張數，張數必須是正整數。',anim:'read',diag:dtable(['','單價（元）','張數','小計'],[['全票','120','4','480'],['優待票','120－40＝80',X,'80'+X]])},
  {eq:'設買了 '+X+' 張優待票',say:'設優待票張數為 '+X+' 張，單位「張」提醒我們：答案要是正整數。',anim:'setx'},
  {eq:'優待票一張 ＝ 120－40 ＝ 80 元',say:'由想法①：全票比優待票貴 40，所以優待票是 120－40＝80 元。',anim:'relation'},
@@ -1429,7 +1521,7 @@ P(211,'例 8・解與情境的合理性',
 +ladder(['圈關鍵：魚缸 110 元固定，孔雀魚每隻 20 元，總共 280 元。','路線：設孔雀魚 '+X+' 隻 → 110＋20'+X+'＝280 → 解出 '+X+' → 檢查是不是正整數。','半成品：20'+X+'＝170，'+X+'＝8.5，再想想 8.5 隻合不合理。'])
 +stuck('解出來的 '+X+' 是「隻數」，隻數可以是小數嗎？'));
 
-P(212,'重點整理・趣味數學',
+P(212,'趣味數學',
 '<div class="pinkhead">重 點 整 理</div>'
 +'<h3>1 用一元一次方程式解應用問題</h3>'
 +'<p>用一元一次方程式解應用問題的步驟，以下方問題說明：汽水買 2 瓶打 9 折，只比買 1 瓶多 16 元，一瓶原價多少錢？</p>'
@@ -1441,7 +1533,7 @@ P(212,'重點整理・趣味數學',
 +keyBox('每一種題型的相等關係','數字：文字中的「等於」。費用：單價×數量總和。分配：同一總數兩種表示法。折扣：新售價兩種表示法。圖形：面積兩種算法。年齡：表格＋時間關係。速率：時間相同或距離關係。合理性：解必須符合情境（正整數等）。')
 +'<h3>趣味數學：消失的 100 元？</h3>'
 +'<div class="qbar">有三名旅客投宿旅社，三人共住一間，服務生說住一晚要 <b>3000 元</b>，三人各付 1000 元。事後老闆發現多收了 500 元，因為住一晚只要 <b>2500 元</b>，拿出 5 張一百元要服務生還給客人。服務生想：「500 元三人分真難，乾脆我拿走 200 元，還他們每人 100 元。」客人實際各付 900 元，共 2700 元，服務生拿走 200 元，2700＋200＝2900 元。最初共付 3000 元，其中的 <b>100 元跑到哪裡去了</b>？</div>'
-+player('趣味數學：消失的 100 元',[
++player('消失的 100 元',[
  {eq:'客人共付 3000 元，老闆應收 2500 元',say:'先圈關鍵：3000 是客人付出的總額，2500 是房錢，500 是要退的錢。',anim:'read',diag:segbar([['房錢 2500',5,'#bfe3f5'],['退回 500',1,'#ffe0a3']])},
  {eq:'退回 500 ＝ 客人拿回 300 ＋ 服務生拿走 200',say:'500 元的去向：三位客人各拿回 100，共 300；服務生拿走 200。300＋200＝500，帳目清楚。',anim:'relation',diag:segbar([['客人拿回 300',3,'#c8e6c9'],['服務生 200',2,'#f8bbd9']])},
  {eq:'客人實際付出 900×3 ＝ 2700 元',say:'每人付 1000 拿回 100，實際各付 900，三人共 2700 元。',anim:'pop'},
@@ -1452,7 +1544,7 @@ P(212,'重點整理・趣味數學',
  ['老闆收到 2500，正是房錢，沒有少收。','答對了！服務生的 200 是客人付的錢的一部分，已經在 2700 裡。','客人實際付 2700、拿回 300，總額 3000 剛好。'])
 +stuck('把 3000 元拆開：房錢、客人拿回、服務生拿走，三部分各是多少？'));
 
-P(213,'自我評量 1–2・歷屆試題觀摩 1',
+P(213,'自我評量 1–2',
 '<div class="greenhead">自 我 評 量</div>'
 +'<p><b>1</b> 有兩隻青蛙分別在數線上 <b>−17 與 5</b> 的位置，並朝相反方向跳，如下圖。已知 <i>A</i> 青蛙跳 1 個單位，<i>B</i> 青蛙會跳 3 個單位，則 <i>A</i> 青蛙跳了多少個單位之後，其所到的位置會剛好是 <i>B</i> 青蛙所在位置的<b>相反數</b>？（15 分）<span class="tonly blue">P.204 例 1</span></p>'
 +FROG+figcap('圖：A 在 −17 向左跳，B 在 5 向右跳；A 跳 1 單位，B 跳 3 單位。')
@@ -1471,7 +1563,7 @@ P(213,'自我評量 1–2・歷屆試題觀摩 1',
 +ladder(['圈關鍵：組合用掉咖啡和三明治各一份，剩下的單賣。','設組合 '+X+' 組，單賣咖啡（120－'+X+'）杯、單賣三明治（100－'+X+'）個。','半成品：70'+X+'＋50（120－'+X+'）＋40（100－'+X+'）＝8700。'])
 +stuck('組合賣出 '+X+' 組後，咖啡還剩幾杯單賣？三明治還剩幾個？'));
 
-P(214,'自我評量 3–4・歷屆試題觀摩 2',
+P(214,'自我評量 3–4',
 '<div class="greenhead">自 我 評 量</div>'
 +'<p><b>3</b> 內山國中七年級學生露營活動，舉辦烹飪比賽，原本主辦單位提供 <b>6 人一組的灶</b>，後來發現這樣會<b>多出 2 人</b>，臨時<b>增加 3 個灶位，並改為 5 人一組</b>，這樣正好分完。試問原本主辦單位設定幾個灶位？（15 分）<span class="tonly blue">P.206 例 3</span></p>'
 +fill('自我評量 3：設原本設定 '+X+' 個灶位，則 '+X+'＝＿＿＿ 個',['13'],'答對了！6'+X+'＋2＝5（'+X+'＋3），解得 '+X+'＝13 個。',
@@ -1490,7 +1582,7 @@ P(214,'自我評量 3–4・歷屆試題觀摩 2',
 +stuck('｜a｜、｜b｜、｜e｜分別是 A、B、E 到原點的距離。用間距把距離表示出來。'));
 </script>
 <script>
-P(215,'自我評量 5–6・歷屆試題觀摩 3',
+P(215,'自我評量 5–6',
 '<div class="greenhead">自 我 評 量</div>'
 +'<p><b>5</b> 已知 <b>5 年前阿里爸爸的年齡是阿里年齡的 5 倍多 3 歲</b>，<b>10 年後兩人相差 31 歲</b>，請問阿里今年幾歲？（20 分）<span class="tonly blue">P.209 例 6</span></p>'
 +fill('自我評量 5：設阿里今年 '+X+' 歲，則 '+X+'＝＿＿＿ 歲',['12'],'答對了！［5（'+X+'－5）＋3］－（'+X+'－5）＝31，解得 '+X+'＝12 歲。',
@@ -1509,7 +1601,7 @@ P(215,'自我評量 5–6・歷屆試題觀摩 3',
 +'<p class="tonly blue">學完本章的數學概念後，你可以翻到書末的數桌遊，熟練一元一次方程式的運算。</p>'
 +stuck('8 折是乘以 0.8 還是減 8？括號整包是什麼量？'));
 
-P(216,'素養・SDGs 負責任的消費與生產',
+P(216,'素養・SDGs',
 '<div class="greenhead">素 養 ・ SDGs</div>'
 +'<p>臺灣人愛喝飲料，經常人手一杯，有報導指出：「全臺一年使用的一次性飲料杯，高度加起來相當於 118 萬座台北 101」。此驚人的垃圾量促使環保署公告一次性飲料杯的限用措施，許多店家也紛紛推出自備飲料杯的折價活動。試回答下列問題：</p>'
 +'<p><b>Q1</b> 已知阿南每天都會買 <b>2 杯</b>相同價格的咖啡，自從環保政策公告後，阿南每次買咖啡都會自備環保杯，<b>每杯咖啡可以省下 5 元</b>，若<b>未自備環保杯買 30 天</b>咖啡的費用，剛好與<b>自備環保杯買 35 天</b>咖啡的費用相同，則阿南買的咖啡一杯原價多少元？</p>'
@@ -1523,11 +1615,11 @@ P(216,'素養・SDGs 負責任的消費與生產',
 +'<div class="hintbox"><span class="lab">一起 SDGs</span> 本課程透過計算自備環保杯可節省的費用，讓學生理解環保政策對消費行為的影響，並認識個人行動在減塑中的重要性。這與 SDG 12 負責任的消費與生產密切相關。</div>'
 +stuck('Q2 的 509 公分包含底座嗎？杯子疊的高度要先扣掉什麼？'));
 
-P(217,'一題多解・非選挑戰題',
+P(217,'一題多解',
 '<div class="pinkhead">一 題 多 解</div>'
 +'<div class="qbar">甲、乙兩人參加登高比賽，從一樓爬樓梯到樓頂，<b>甲平均每分鐘可以爬樓梯 40 階，乙平均每分鐘可以爬樓梯 50 階，甲先出發 2 分鐘後乙才出發</b>，結果兩人同時到達樓頂，那麼從一樓到樓頂共有幾階樓梯？</div>'
 +'<h3>解法 1 利用時間相同</h3><p>將階梯數設為未知數，則可利用「甲花的時間＝乙花的時間＋2 分鐘」列式。</p>'
-+player('一題多解 1：時間相同',[
++player('一題多解・時間相同',[
  {eq:'已知：甲 40 階/分，乙 50 階/分，甲先出發 2 分',say:'圈關鍵：甲先出發，所以甲花的時間比乙多 2 分鐘。',anim:'read',diag:dtable(['','階梯數','速率','時間'],[['甲',X,'40',F(X,40)],['乙',X,'50',F(X,50)]])},
  {eq:'設共有 '+X+' 階樓梯',say:'設所問的階梯數為 '+X+' 階。',anim:'setx'},
  {eq:'甲時間 '+F(X,40)+' 分，乙時間 '+F(X,50)+' 分',say:'時間＝距離÷速度，這裡距離是階梯數。⚠ 單位：階除以階每分鐘，得到分鐘。',anim:'relation'},
@@ -1537,7 +1629,7 @@ P(217,'一題多解・非選挑戰題',
  {eq:'驗算：甲 400÷40＝10 分，乙 400÷50＝8 分，差 2 分 ✓',say:'回情境驗算：甲花 10 分、乙花 8 分，甲先出發 2 分同時到達，符合。',anim:'check'},
  {eq:'答：共有 400 階樓梯',say:'寫答案含單位：400 階。',anim:'check'}])
 +'<h3>解法 2 利用階梯數相同</h3><p>將甲花的時間設為未知數，則可利用甲、乙爬的階梯數相等列式。</p>'
-+player('一題多解 2：階梯數相同',[
++player('一題多解・階梯數相同',[
  {eq:'已知：甲 40 階/分，乙 50 階/分，甲先出發 2 分',say:'換一個設法：這次設時間，相等關係改成階梯數相同。',anim:'read'},
  {eq:'設甲花 '+X+' 分鐘到達樓頂，乙花（'+X+'－2）分鐘',say:'⚠ 迷思：乙晚出發 2 分鐘，所以乙花的時間是 '+X+'－2，不是 '+X+'＋2。',anim:'setx'},
  {eq:'甲爬 40'+X+' 階，乙爬 50（'+X+'－2）階',say:'階梯數＝速率×時間，兩人爬的是同一座樓梯。',anim:'relation'},
@@ -1547,7 +1639,7 @@ P(217,'一題多解・非選挑戰題',
  {eq:'階梯數 ＝ 40×10 ＝ 400 階',say:'⚠ '+X+' 是時間不是答案：階梯數要再算 40×10＝400 階。',anim:'check'},
  {eq:'答：共有 400 階樓梯',say:'和解法 1 答案相同，互相驗證。',anim:'check'}])
 +'<h3>解法 3 利用速率差</h3><p>利用乙每分鐘比甲多爬 10 階，可求得甲出發 2 分鐘後，乙花多久時間追上甲。</p>'
-+player('一題多解 3：速率差',[
++player('一題多解・速率差',[
  {eq:'甲先出發 2 分鐘，先爬 40×2＝80 階',say:'先算甲領先多少：每分鐘 40 階，2 分鐘領先 80 階。',anim:'read',diag:segbar([['甲領先 80 階',2,'#ffe0a3'],['乙追趕',4,'#c8e6c9']])},
  {eq:'乙每分鐘比甲多爬 50－40＝10 階',say:'速率差是每分鐘追近 10 階。',anim:'relation'},
  {eq:'乙追上需要 80÷10 ＝ 8 分鐘',say:'⚠ 迷思：追趕時間是領先距離除以速率差，不是除以乙的速率。',anim:'pop'},
@@ -1560,7 +1652,7 @@ P(217,'一題多解・非選挑戰題',
 +ladder(['圈關鍵：把一生切成幾段，每段用 '+X+' 表示，相加等於 '+X+'。','路線：'+F(X,8)+'＋'+F(X,12)+'＋'+F(X,24)+'＋5＋'+F(X,2)+'＋19＝'+X+'。','半成品：兩邊同乘 24，每一項都要乘，常數 5 和 19 也要乘。'])
 +stuck('「最後十九年」和「五年後」是常數，去分母同乘時要不要乘？'));
 
-P(218,'數學新視界・不同時期的數學語言',
+P(218,'數學新視界',
 '<div class="pinkhead">數 學 新 視 界</div>'
 +'<p>連結領域：社會　重大議題：閱讀素養、多元文化教育、原住民族教育</p>'
 +'<h3>不同時期的數學語言</h3>'
@@ -1575,9 +1667,9 @@ P(218,'數學新視界・不同時期的數學語言',
  {'150':'150 是羊價（元）；題目先問人數。'},'填人數')
 +ladder(['圈關鍵：「不足」表示羊價比湊的錢多，要加上不足的金額。','同一隻羊的價錢兩種表示法：5'+X+'＋45 和 7'+X+'＋3。','半成品：5'+X+'＋45＝7'+X+'＋3，移項合併得 42＝2'+X+'。'])
 +'<p><b>3.</b> 臺灣是多元族群共存的國家。請每位同學向家中的長輩學習，用母語或家鄉話說出「1、2、3、4、5、6、7、8、9、10」。<span class="tonly blue">（答案略，課堂分享）</span></p>'
-+stuck('「不足 45 元」表示羊價是 5'+X+'＋45 還是 5'+X+'－45？想想分配問題的多出與不足。'));
++stuck('「不足 45 元」表示羊價是 5'+X+'＋45 還是 5'+X+'－45？想想分配的多出與不足。'));
 
-P(219,'數學新視界・丟番圖的墓誌銘',
+P(219,'丟番圖墓誌銘',
 '<div class="pinkhead">數 學 新 視 界</div>'
 +'<h3>代數學之父——丟番圖</h3>'
 +'<p>丟番圖（Diophantus）是古希臘著名的數學家，被譽為「代數之父」。他是第一個承認分數是一種數的希臘數學家，並允許方程中的係數和解為有理數；他也最早有系統地創立縮寫符號表示未知數。而他最為人樂道的，是他那奇特的墓誌銘——用他一生的經歷，寫成一道求年齡的方程式。</p>'
@@ -1616,15 +1708,29 @@ document.getElementById('tocBtn').onclick=function(){document.getElementById('to
 document.getElementById('toc').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
 document.addEventListener('keydown',function(e){
  if(e.target.closest&&e.target.closest('input,textarea,.ask-card'))return;
+ if(document.getElementById('toc').classList.contains('open')
+  ||document.getElementById('vidModal').classList.contains('open')
+  ||document.getElementById('vidCatalog').classList.contains('open'))return;
  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;
- if(Math.abs(dx)>70&&!e.target.closest('input,button,.ask-card,#vidModal,#termInfo'))go(cur+(dx<0?1:-1));tx=null},{passive:true});
-document.getElementById('modeBtn').onclick=function(){var t=document.body.classList.toggle('teacher');
- this.textContent=t?'教師模式（顯示紅字答案）':'學生模式'};
-document.getElementById('fontBtn').onclick=function(){var b=document.body.classList.toggle('big');
- this.textContent=b?'A－ 還原':'A＋ 放大'};
-document.getElementById('bmBtn').onclick=function(){bookmark=cur;go(cur);
+var tStart=null;
+document.addEventListener('touchstart',function(e){
+ tStart=(e.touches.length===1)?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchend',function(e){
+ if(!tStart)return;var dx=e.changedTouches[0].clientX-tStart.x,dy=e.changedTouches[0].clientY-tStart.y;
+ var dt=Date.now()-tStart.t;tStart=null;
+ /* 只認明確水平滑動：幅度夠大、水平遠大於垂直、時間短；垂直捲動讀內容絕不翻頁 */
+ if(Math.abs(dx)>90&&Math.abs(dx)>2.2*Math.abs(dy)&&dt<800
+  &&!e.target.closest('input,button,select,textarea,a,.ask-card,#vidModal,#vidCatalog,#toc,#termInfo,.board,.drag-chip,.term-click,.puzzle,.bank,[data-player]'))
+  go(cur+(dx<0?1:-1))},{passive:true});
+function keepPlace(fn){var y=window.scrollY,h=document.documentElement.scrollHeight;fn();
+ var h2=document.documentElement.scrollHeight;window.scrollTo(0,h>0?Math.round(y*h2/h):y)}
+document.getElementById('modeBtn').onclick=function(){var btn=this;keepPlace(function(){
+ var t=document.body.classList.toggle('teacher');
+ btn.textContent=t?'教師模式（顯示紅字答案）':'學生模式'})};
+document.getElementById('fontBtn').onclick=function(){var btn=this;keepPlace(function(){
+ var b=document.body.classList.toggle('big');
+ btn.textContent=b?'A－ 還原':'A＋ 放大'})};
+document.getElementById('bmBtn').onclick=function(){bookmark=cur;this.textContent='★ 已加書籤';
  tocList.children[cur].querySelector('.bm').textContent='★'};
 document.getElementById('fsBtn').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();
  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()};
@@ -1643,17 +1749,21 @@ document.querySelectorAll('[data-player]').forEach(function(el){
      say=el.querySelector('.say'),dots=el.querySelector('.dots'),infos=substInfoForSteps(steps);
  function show(){var st=steps[i];
   renderCumulative(board,routebox,steps,i,infos);
-  say.innerHTML='<b>第 '+(i+1)+' 步：</b>'+colorizeSubst(st.say,infos[i]);
+  say.innerHTML=colorizeSubst(st.say,infos[i]);
   dots.innerHTML=steps.map(function(_,j){return '<span class="'+(j<=i?'done':'')+'">●</span>'}).join('');
   el.querySelector('.prev').disabled=i===0;
   el.querySelector('.next').disabled=i===steps.length-1}
- function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
+ function stop(){if(timer){clearTimeout(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
+ function schedule(){timer=setTimeout(function(){
+  if(i<steps.length-1){i++;show();schedule()}else stop()},
+  Math.max(3600,plainText(steps[i].say).length*280))}
+ board.addEventListener('pointerdown',stop);
+ board.addEventListener('wheel',stop,{passive:true});
  el.querySelector('.next').onclick=function(){stop();if(i<steps.length-1){i++;show()}};
  el.querySelector('.prev').onclick=function(){stop();if(i>0){i--;show()}};
  el.querySelector('.replay').onclick=function(){stop();i=0;show()};
  el.querySelector('.auto').onclick=function(){if(timer){stop();return}
-  this.textContent='⏸ 暫停';if(i>=steps.length-1)i=0;show();
-  timer=setInterval(function(){if(i<steps.length-1){i++;show()}else stop()},3400)};
+  this.textContent='⏸ 暫停';if(i>=steps.length-1)i=0;show();schedule()};
  show()});
 /* 提示階梯 */
 document.querySelectorAll('[data-ladder]').forEach(function(el){
@@ -1765,12 +1875,12 @@ body.teacher .gated .stage{display:flex}body.teacher .gated .controls{display:fl
 /* ===== 逐題小動畫（作答後解鎖）＋迷思概念卡 ===== */
 function S(eq,say,anim,chip,diag){return{eq:eq,say:say,anim:anim||'pop',chip:chip,diag:diag}}
 function gatedPlayer(title,steps){var id='pl'+(++uid);PLAYERS[id]=steps;
- return '<div class="player gated" data-player="'+id+'"><b class="blue">🎬 逐題小動畫：'+title+'</b>'
- +'<div class="lock"><span>🔒 先自己作答或看提示，再解鎖步驟動畫（教師模式可直接播放）</span><button class="primary unlock">我已作答，解鎖動畫</button></div>'
+ return '<div class="player gated" data-player="'+id+'"><b class="blue">🎬 '+shortTitle(title)+'</b>'
+ +'<div class="lock"><span>🔒 先作答</span><button class="primary unlock">解鎖</button></div>'
  +'<div class="stage"><div class="routebox"></div><div class="board"></div><div class="say"></div></div>'
  +'<div class="controls"><button class="prev">◀ 上一步</button><span class="dots"></span><button class="next primary">下一步 ▶</button><button class="auto">自動播放</button><button class="replay">↺ 重播</button></div></div>'}
 var EXTRA={
-204:[['隨堂：乙數減 16 等於乙數的 4 倍少 1',[
+204:[['隨堂・乙數',[
  S('設乙數為 '+X,'設未知數：乙數是 '+X+'。','setx'),
  S('乙數減 16 ＝ '+X+'－16；4 倍少 1 ＝ 4'+X+'－1','⚠ 迷思：「4 倍少 1」先乘 4 再減 1，寫 4'+X+'－1，不能寫 4（'+X+'－1）。','relation'),
  S(X+'－16 ＝ 4'+X+'－1','相等關係是題目的「等於」，列成方程式。','map'),
@@ -1778,14 +1888,14 @@ var EXTRA={
  S('－3'+X+' ＝ 15','合併同類項。','pop'),
  S(X+' ＝ －5','等號兩邊同時除以 －3，每一邊都要除，除以負數符號要變，得 '+X+'＝−5。','bal-div'),
  S('驗算：－5－16＝－21，4×（－5）－1＝－21 ✓','代入原題驗算，左右相等。答：乙數為 －5。','check')]]],
-205:[['隨堂：全票與學生票',[
+205:[['隨堂・票價',[
  S('設 1 張學生票 '+X+' 元，全票（'+X+'＋150）元','設便宜的學生票為 '+X+' 元，全票貴 150，是 '+X+'＋150 元。','setx',null,dtable(['','單價','張數','小計'],[['學生票',X,'3','3'+X],['全票',X+'＋150','2','2（'+X+'＋150）']])),
  S('2（'+X+'＋150）＋3'+X+' ＝ 3550','相等關係：全票總價加學生票總價，等於共付 3550 元。','map'),
  S('2'+X+'＋300＋3'+X+' ＝ 3550','⚠ 去括號：2 乘每一項，2×150＝300 不能漏乘。','expand'),
  S('5'+X+' ＝ 3250','合併並移項：＋300 移右變 －300，3550－300＝3250。','fly','＋300 → −300'),
  S(X+' ＝ 650','等號兩邊同時除以 5，得學生票 650 元。','bal-div'),
  S('驗算：全票 800，2×800＋3×650＝3550 ✓','回情境驗算符合。答：學生票 650 元，全票 800 元，兩個都要答。','check')]]],
-206:[['隨堂：糖果平分',[
+206:[['隨堂・糖果',[
  S('設全班有 '+X+' 位學生','設未知數寫單位：'+X+' 是學生人數，單位「位」。','setx'),
  S('原糖果 ＝ 7'+X+'＋4','每人 7 顆多出 4 顆：原糖果是 7'+X+'＋4 顆。','relation'),
  S('原糖果 ＝ 9'+X+'－44','⚠ 迷思：「再加 44 顆後每人 9 顆恰分完」表示原糖果＋44＝9'+X+'，所以原糖果是 9'+X+'－44，要減不是加。備課版列式 9'+X+'－44 就是這樣來的。','relation'),
@@ -1793,7 +1903,7 @@ var EXTRA={
  S('7'+X+'－9'+X+' ＝ －44－4','移項：9'+X+' 移左變 －9'+X+'，＋4 移右變 －4，跨過等號變號。','fly','＋4 → −4'),
  S('－2'+X+' ＝ －48，'+X+' ＝ 24','合併後兩邊同除以 －2，得 '+X+'＝24。','bal-div'),
  S('驗算：7×24＋4＝172，172＋44＝216＝9×24 ✓','回情境驗算符合。答：七年五班共有 24 位學生。','check')]]],
-207:[['隨堂：遊戲機預算（111 會考改寫）',[
+207:[['隨堂・遊戲機',[
  S('設哥哥的預算為 '+X+' 元，售價（'+X+'＋2000）元','設預算 '+X+' 元，售價比預算多 2000，是 '+X+'＋2000 元。','setx'),
  S('75 折後售價 ＝（'+X+'＋2000）×0.75','⚠ 迷思：75 折是乘以 0.75，不是乘以 75，也不是減 75 元。','relation'),
  S('（'+X+'＋2000）×0.75 ＝ '+X+'－100','相等關係：打折後售價等於「比預算少 100」。','map'),
@@ -1801,7 +1911,7 @@ var EXTRA={
  S('1500＋100 ＝ '+X+'－0.75'+X,'移項：－100 移左變 ＋100，0.75'+X+' 移右變 －0.75'+X+'。','fly','−100 → ＋100'),
  S('1600 ＝ 0.25'+X+'，'+X+' ＝ 6400','合併後兩邊同除以 0.25，得 '+X+'＝6400。','bal-div'),
  S('驗算：售價 8400，75 折 6300，比預算 6400 少 100 ✓','回情境驗算符合。答：哥哥的預算為 6400 元。','check')]]],
-208:[['隨堂：梯形上底',[
+208:[['隨堂・梯形',[
  S('設上底為 '+X+' 公分，下底（3'+X+'－4）公分','設上底 '+X+' 公分；「下底比上底的 3 倍少 4」先乘 3 再減 4。','setx'),
  S('梯形面積 ＝'+F(X+'＋（3'+X+'－4）',2)+'×7','⚠ 迷思：梯形面積是（上底＋下底）×高÷2，除以 2 不能漏。','relation'),
  S(F(X+'＋（3'+X+'－4）',2)+'×7 ＝ 70','相等關係：面積等於 70 平方公分。','map'),
@@ -1809,14 +1919,14 @@ var EXTRA={
  S('14'+X+'－14 ＝ 70','去括號：7 乘每一項，7×2'+X+'＝14'+X+'，7×（－2）＝－14。','expand'),
  S('14'+X+' ＝ 84，'+X+' ＝ 6','移項合併後兩邊同除以 14，得 '+X+'＝6。','bal-div'),
  S('驗算：上底 6、下底 14，（6＋14）×7÷2＝70 ✓','回情境驗算符合。答：上底為 6 公分。','check')]]],
-209:[['隨堂：小翔與爸爸年齡',[
+209:[['隨堂・年齡',[
  S('設小翔現在 '+X+' 歲，爸爸現在（'+X+'＋35）歲','相差 35 歲：爸爸現在是 '+X+'＋35 歲。','setx',null,dtable(['','現在','5 年前'],[['小翔',X,X+'－5'],['爸爸',X+'＋35','（'+X+'＋35）－5']])),
  S('5 年前：小翔 '+X+'－5，爸爸（'+X+'＋35）－5','⚠ 迷思：5 年前兩個人都減 5 歲，只減一個人就錯了；年齡差 35 歲不會變。','relation'),
  S('（'+X+'＋35）－5 ＝ 8（'+X+'－5）','相等關係：5 年前爸爸年齡是小翔的 8 倍，括號整包是小翔 5 年前的年齡。','map'),
  S(X+'＋30 ＝ 8'+X+'－40','去括號：右邊 8 乘每一項，8×（－5）＝－40。','expand'),
  S('－7'+X+' ＝ －70，'+X+' ＝ 10','移項合併後兩邊同除以 －7，得 '+X+'＝10。','bal-div'),
  S('驗算：小翔 10、爸爸 45；5 年前 5 與 40，40＝5×8 ✓','回情境驗算符合。答：小翔現在 10 歲。','check')]]],
-210:[['隨堂：上山下山',[
+210:[['隨堂・上山下山',[
  S('設山路長 '+X+' 公里','設所問的山路長 '+X+' 公里，單位公里。','setx',null,dtable(['','距離','速度','時間'],[['上山',X,'3',F(X,3)],['下山',X,'4',F(X,4)]])),
  S('上山時間 '+F(X,3)+' 小時，下山時間 '+F(X,4)+' 小時','時間＝距離÷速度。⚠ 距離相同但速度不同，時間不相同。','relation'),
  S(F(X,3)+'＋'+F(X,4)+' ＝ 2','相等關係：上山時間加下山時間，等於共 2 小時。','map'),
@@ -1824,14 +1934,14 @@ var EXTRA={
  S('7'+X+' ＝ 24','合併同類項。','pop'),
  S(X+' ＝ '+F(24,7),'等號兩邊同時除以 7，得 '+X+' 是七分之二十四。','bal-div'),
  S('驗算：上山 '+F(8,7)+' 小時＋下山 '+F(6,7)+' 小時＝2 小時 ✓','回情境驗算符合。答：山路長七分之二十四公里。','check')]]],
-211:[['隨堂：孔雀魚收費合理嗎',[
+211:[['隨堂・孔雀魚',[
  S('設買了 '+X+' 隻孔雀魚','設孔雀魚隻數 '+X+' 隻，隻數必須是正整數。','setx',null,dtable(['項目','費用'],[['魚缸','110 元／個'],['孔雀魚','20 元／隻']])),
  S('110＋20'+X+' ＝ 280','相等關係：魚缸 110 元加孔雀魚總價，等於收費 280 元。','map'),
  S('20'+X+' ＝ 170','移項：＋110 移右變 －110，280－110＝170。','fly','＋110 → −110'),
  S(X+' ＝ 8.5','等號兩邊同時除以 20，得 '+X+'＝8.5。計算無誤，先檢查情境。','bal-div'),
  S('⚠ 8.5 隻孔雀魚？隻數必須是正整數','⚠ 迷思：解出小數就寫答案。魚不能買半隻，8.5 隻與事實不符。','check'),
  S('答：收費 280 元不合理','雖然計算無誤，但解不符合情境，收費不合理。','check')]]],
-213:[['自我評量 1：青蛙與相反數',[
+213:[['自我評量 1',[
  S('設 A 青蛙跳了 '+X+' 個單位，B 跳了 3'+X+' 個單位','A 跳 1 單位 B 跳 3 單位，所以 B 跳的單位數是 A 的 3 倍。','setx',null,FROG),
  S('A 新位置 －17－'+X+'，B 新位置 5＋3'+X,'⚠ 迷思：A 向左跳位置變小要減，B 向右跳位置變大要加，方向不能寫反。','relation',null,FROG),
  S('（－17－'+X+'）＋（5＋3'+X+'）＝ 0','相等關係：「相反數」表示兩數相加等於 0。','map'),
@@ -1851,7 +1961,7 @@ var EXTRA={
  S('70'+X+'＋6000－50'+X+'＋4000－40'+X+' ＝ 8700','去括號：50 和 40 分別乘到每一項。','expand'),
  S('－20'+X+' ＝ －1300，'+X+' ＝ 65','合併移項後兩邊同除以 －20，得組合 65 組。','bal-div'),
  S('組合收入 65×70 ＝ 4550 元，選 C','⚠ 題目問組合收入不是組數：4550 在 4500～4599 範圍，選 C。','check')]]],
-214:[['自我評量 3：露營灶位',[
+214:[['自我評量 3',[
  S('設原本設定 '+X+' 個灶位','設原本灶位數 '+X+' 個，增加後是 '+X+'＋3 個。','setx'),
  S('學生人數 ＝ 6'+X+'＋2 ＝ 5（'+X+'＋3）','⚠ 迷思：第二種分法灶位變多，5 要乘整包（'+X+'＋3），不能只乘 '+X+'。','relation'),
  S('6'+X+'＋2 ＝ 5'+X+'＋15','去括號：5 乘每一項，5×3＝15。','expand'),
@@ -1870,7 +1980,7 @@ var EXTRA={
  S('s＋（s－1）＝ 4－s','相等關係：｜a｜＋｜b｜＝｜e｜，絕對值是到原點的距離。','map'),
  S('3s ＝ 5，s ＝ '+F(5,3),'移項合併後兩邊同除以 3，得 s 是三分之五，落在 1 和 2 之間。','bal-div'),
  S('原點在 BC 上，距 B '+F(2,3)+'、距 C '+F(1,3)+'，較接近 C，選 B','⚠ 迷思：只判斷在哪一段還不夠，要比較距兩端點的距離。答：選 B。','check',null,AELINE)]]],
-215:[['自我評量 5：阿里年齡',[
+215:[['自我評量 5',[
  S('設阿里今年 '+X+' 歲，5 年前（'+X+'－5）歲','設今年年齡 '+X+' 歲，5 年前兩人各減 5 歲。','setx',null,dtable(['','今年','5 年前'],[['阿里',X,X+'－5'],['爸爸','—','5（'+X+'－5）＋3']])),
  S('5 年前爸爸 ＝ 5（'+X+'－5）＋3 歲','⚠ 迷思：「5 倍多 3」是阿里 5 年前年齡整包乘 5 再加 3，括號不能漏。','relation'),
  S('［5（'+X+'－5）＋3］－（'+X+'－5）＝ 31','相等關係：年齡差不會變，5 年前相差也是 31 歲。','map'),
@@ -1891,7 +2001,7 @@ var EXTRA={
  S('0.8'+X+'＋960 ＝ '+X+'－200','去括號：0.8 乘每一項，0.8×1200＝960。','expand'),
  S('1160 ＝ 0.2'+X+'，'+X+' ＝ 5800','移項合併後兩邊同除以 0.2，得預算 5800 元，選 C。','bal-div'),
  S('驗算：售價 7000，8 折 5600，比預算 5800 少 200 ✓','回情境驗算符合。答：預算 5800 元，選 C。','check')]]],
-216:[['素養 Q1：自備環保杯咖啡原價',[
+216:[['素養 Q1',[
  S('設一杯咖啡原價 '+X+' 元，自備杯每杯（'+X+'－5）元','每杯省 5 元，自備杯價錢是 '+X+'－5 元。','setx',null,dtable(['','天數','每天杯數','每杯價錢','總費用'],[['未自備','30','2',X,'60'+X],['自備','35','2',X+'－5','70（'+X+'－5）']])),
  S('30×2×'+X+' ＝ 35×2×（'+X+'－5）','相等關係：兩種買法總費用相同。⚠ 每天 2 杯不能漏乘。','map'),
  S('60'+X+' ＝ 70'+X+'－350','化簡：左邊 60'+X+'；右邊 70 乘每一項，70×（－5）＝－350。','expand'),
@@ -1904,20 +2014,20 @@ var EXTRA={
  S('13'+X+'＋540－18'+X+' ＝ 455','去括號：18 乘每一項，18×30＝540。','expand'),
  S('－5'+X+' ＝ －85，'+X+' ＝ 17','合併移項後兩邊同除以 －5，得中杯 17 個。','bal-div'),
  S('驗算：13×17＋18×13＝221＋234＝455，＋54＝509 ✓','回情境驗算符合。答：中杯 17 個、大杯 13 個，兩個都要答。','check')]]],
-217:[['非選挑戰題：康師父壽命',[
+217:[['非選・壽命',[
  S('設康師父壽命為 '+X+' 歲','把一生切成幾段，每段用 '+X+' 表示。','setx',null,segbar([['童年 '+F(1,8),1,'#bfe3f5'],['少年 '+F(1,12),1,'#c8e6c9'],['婚前 '+F(1,24),1,'#ffe0a3'],['5 年',1,'#f8bbd9'],['兒子 '+F(1,2),4,'#d1c4e9'],['19 年',1,'#ffccbc']])),
  S(F(X,8)+'＋'+F(X,12)+'＋'+F(X,24)+'＋5＋'+F(X,2)+'＋19 ＝ '+X,'相等關係：每一段相加等於一生的壽命 '+X+'。','map'),
  S('3'+X+'＋2'+X+'＋'+X+'＋120＋12'+X+'＋456 ＝ 24'+X,'去分母：等號兩邊同時乘以 24，每一項都要乘，常數 5 變 120、19 變 456 不能漏。','denom','24'),
  S('18'+X+'＋576 ＝ 24'+X,'合併同類項：左邊含 '+X+' 的項共 18'+X+'，常數 576。','pop'),
  S('576 ＝ 6'+X+'，'+X+' ＝ 96','移項合併後兩邊同除以 6，得 '+X+'＝96。','bal-div'),
  S('驗算：12＋8＋4＋5＋48＋19＝96 ✓','回情境驗算：每段相加剛好 96。答：康師父壽命 96 歲。','check')]]],
-218:[['數學新視界 1：算籌記數 36182',[
+218:[['新視界・算籌',[
  S('36182 由個位開始：個豎、十橫、百豎、千橫、萬豎','算籌豎碼、橫碼交替記錄，由個位數開始是豎碼。','read',null,dtable(['位數','萬','千','百','十','個'],[['數字','3','6','1','8','2'],['方向','豎','橫','豎','橫','豎']])),
  S('千位數字 6 是橫碼','⚠ 迷思：方向由個位往左交替，不是由最高位開始數。','check'),
  S('答：3 豎、6 橫、1 豎、8 橫、2 豎','交替記錄是為了避免相鄰數字混淆。','check')]],
 ['數學新視界 2：九章算術共買羊',[
  S('設有 '+X+' 人','設人數 '+X+' 人，羊價用兩種出錢方式表示。','setx'),
- S('羊價 ＝ 5'+X+'＋45 ＝ 7'+X+'＋3','⚠ 迷思：「不足 45」表示羊價比湊的錢多 45，要加不是減，和分配問題「多出／不足」同理。','relation'),
+ S('羊價 ＝ 5'+X+'＋45 ＝ 7'+X+'＋3','⚠ 迷思：「不足 45」表示羊價比湊的錢多 45，要加不是減，和分配「多出／不足」同理。','relation'),
  S('5'+X+'＋45 ＝ 7'+X+'＋3','同一隻羊的價錢兩種表示法相等，列成方程式。','map'),
  S('42 ＝ 2'+X+'，'+X+' ＝ 21','移項合併後兩邊同除以 2，得 21 人。','bal-div'),
  S('羊價 ＝ 5×21＋45 ＝ 150 元','⚠ 題目問人數和羊價兩個量：21 人，羊價 150 元。驗算 7×21＋3＝150 ✓','check')]]],
@@ -1933,10 +2043,10 @@ var EXTRA={
 <script>
 /* 迷思概念卡 */
 function misCard(title,wrong,why,right,checkQ,opts,correct,feed){
- return '<div class="hintbox" style="border-color:#f2c94c;background:#fffdf0"><span class="lab" style="color:#b8860b">⚠ 迷思概念：'+title+'</span>'
- +'<p><b>常見想法：</b>'+wrong+'<br><b>為什麼錯：</b>'+why+'<br><b class="green">正確想法：</b>'+right+'</p>'
- +'<div class="contrast"><div class="wrong"><span class="mark">✗ 常見想法</span>'+wrong+'</div><div class="right"><span class="mark">✓ 正確想法</span>'+right+'</div></div>'
- +mcq('快速自我檢查：'+checkQ,opts,correct,feed)+'</div>'}
+ return '<div class="hintbox" style="border-color:#f2c94c;background:#fffdf0"><span class="lab" style="color:#b8860b">⚠ '+title+'</span>'
+ +'<p><b>✗</b> '+wrong+'<br><b>為什麼：</b>'+why+'<br><b class="green">✓</b> '+right+'</p>'
+ +'<div class="contrast"><div class="wrong"><span class="mark">✗</span>'+wrong+'</div><div class="right"><span class="mark">✓</span>'+right+'</div></div>'
+ +mcq(checkQ,opts,correct,feed)+'</div>'}
 var MIS={
 203:misCard('設未知數不寫單位、折扣乘錯','設 '+X+' 是汽水；9 折寫成減 9 元或乘以 9。',''+X+' 代表「每瓶原價」這個數，單位是元，不是汽水本身。9 折是原價的 0.9 倍：原價 20 元打 9 折是 18 元，不是 11 元也不是 180 元。','設未知數寫明意義與單位；幾折就是乘以零點幾。',
  '原價 '+X+' 元打 8 折是多少元？',[X+'－8 元','0.8'+X+' 元'],1,['8 折不是減 8 元。','答對了！8 折乘以 0.8。']),
@@ -1985,35 +2095,38 @@ function initPlayerEl(el){var steps=expandSteps(PLAYERS[el.dataset.player]),i=0,
   askSlot.innerHTML='';askSlot.style.display='block';
   var idx=asks.indexOf(ask)+1;
   askSlot.appendChild(createAskCard(ask,{
-   label:'第 '+idx+'／'+asks.length+' 題',continueLabel:'繼續看下一步 ▶',
+   label:idx+'／'+asks.length,continueLabel:'繼續 ▶',
    teacherSkip:document.body.classList.contains('teacher'),
    onAnswered:function(a){
     records[a.pos]=a;
     var rec=document.createElement('div');rec.className='brow askrow now';
-    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'容易錯的地方')+'</span></div>'
+    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 提問</span>'
+     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'易錯點')+'</span></div>'
      +'<div class="beq ask-q">'+a.q+'</div>'
      +'<div class="ask-status">'+askStatusHtml(a)+'</div>';
-    board.appendChild(rec);board.scrollTop=board.scrollHeight},
+    var nearB=board.scrollHeight-board.scrollTop-board.clientHeight<70;
+    board.appendChild(rec);if(nearB)board.scrollTop=board.scrollHeight},
    onDone:function(){askSlot.style.display='none';askSlot.innerHTML='';if(after)after()}}));
-  if(!noScroll)askSlot.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  /* 提問出現不捲動頁面，讀者自己決定要不要往下看 */}
  function show(){var st=steps[i];renderCumulative(board,routebox,steps,i,infos);
   Object.keys(records).forEach(function(p){
    if(+p<=i+1){var a=records[p],rec=document.createElement('div');
     rec.className='brow askrow done';
-    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'容易錯的地方')+'</span></div>'
+    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 提問</span>'
+     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'易錯點')+'</span></div>'
      +'<div class="beq ask-q">'+a.q+'</div>'
      +'<div class="ask-status">'+askStatusHtml(a)+'</div>';
     board.appendChild(rec)}});
-  say.innerHTML='<b>第 '+(i+1)+' 步：</b>'+colorizeSubst(st.say,infos[i]);
+  say.innerHTML=colorizeSubst(st.say,infos[i]);
   if(st.say.indexOf('⚠')>=0)say.style.background='#ffe9e9';else say.style.background='#fff7e0';
   dots.innerHTML=steps.map(function(_,j){return '<span class="'+(j<=i?'done':'')+'">●</span>'}).join('');
   el.querySelector('.prev').disabled=i===0;el.querySelector('.next').disabled=i===steps.length-1;
   /* 開頭提問與結尾提問在到達時出現 */
   var pa=pendingAsk(i===steps.length-1?steps.length:0);
-  if(pa&&askSlot.style.display==='none')showAsk(pa,null,true)}
- function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
+  if(pa&&askSlot.style.display==='none'){stop();showAsk(pa,null,true)}}
+ function stop(){if(timer){clearTimeout(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
+ board.addEventListener('pointerdown',function(){if(timer)stop()});
+ board.addEventListener('wheel',function(){if(timer)stop()},{passive:true});
  function tryNext(resumeAuto){
   if(i>=steps.length-1){stop();return}
   var pa=pendingAsk(i+1);
@@ -2026,10 +2139,12 @@ function initPlayerEl(el){var steps=expandSteps(PLAYERS[el.dataset.player]),i=0,
  el.querySelector('.replay').onclick=function(){stop();
   asks.forEach(function(a){delete a._state});records={};
   askSlot.style.display='none';askSlot.innerHTML='';i=0;show()};
+ function scheduleAuto(){timer=setTimeout(function(){
+   if(i<steps.length-1){tryNext(true);if(timer)scheduleAuto()}else stop()},
+   Math.max(3600,plainText(steps[i].say).length*280))}
  el.querySelector('.auto').onclick=function(){if(timer){stop();return}this.textContent='⏸ 暫停';
   if(i>=steps.length-1){asks.forEach(function(a){delete a._state});records={};i=0}
-  show();timer=setInterval(function(){
-   if(i<steps.length-1)tryNext(true);else stop()},3400)};
+  show();if(!timer)scheduleAuto()};
  var un=el.querySelector('.unlock');if(un)un.onclick=function(){el.classList.add('unlocked')};
  show()}
 function initMcqEl(el){var correct=+el.dataset.correct,feed=FEED[el.dataset.feed],fb=el.querySelector('.fb');
@@ -2040,7 +2155,7 @@ function initMcqEl(el){var correct=+el.dataset.correct,feed=FEED[el.dataset.feed
 document.querySelectorAll('.page').forEach(function(sec){
  var no=+sec.dataset.no,html='';
  if(MIS[no])html+=MIS[no];
- if(EXTRA[no])html+='<h3 class="blue">🎬 逐題步驟小動畫（作答後解鎖）</h3>'+EXTRA[no].map(function(e){return gatedPlayer(e[0],e[1])}).join('');
+ if(EXTRA[no])html+='<h3 class="blue">🎬 步驟動畫</h3>'+EXTRA[no].map(function(e){return gatedPlayer(e[0],e[1])}).join('');
  if(html){var stuckEl=sec.querySelector('.stuck');var div=document.createElement('div');div.innerHTML=html;
   if(stuckEl)sec.insertBefore(div,stuckEl);else sec.appendChild(div);
   div.querySelectorAll('[data-player]').forEach(initPlayerEl);
@@ -2050,13 +2165,13 @@ document.addEventListener('click',function(e){
  if(e.target.closest('[data-mcq] .opts button,[data-fill] .check,.open-hint')){
   var sec=e.target.closest('.page');if(sec)sec.querySelectorAll('.gated').forEach(function(p){if(!p.closest('.similar'))p.classList.add('unlocked')})}});
 /* 迷思概念總整理頁（插在 p.212 之後） */
-(function(){var items=[[203,'設未知數不寫單位、折扣乘錯（9 折是 ×0.9）'],[204,'「倍多幾」順序寫反'],[205,'設錯對象、只答一個價錢'],[206,'分配問題多出／不足正負號、兩種表示法相等沒看出來'],[207,'折扣 8 折是 ×0.8 不是減 8、括號沒整包乘'],[208,'圖形面積公式漏除以 2、分割漏一塊'],[209,'年齡只加一個人、年齡差會變'],[210,'速率公式混淆、單位不一致'],[211,'解出小數張數就寫答案、不檢驗情境合理性'],[212,'驗算只代方程式不回情境、只答 x 不寫單位與所求'],[213,'相反數寫成相等、跳躍方向寫反'],[216,'總高度忘了扣底座、只答一個量'],[217,'設時間卻答時間、追趕除錯速率'],[219,'去分母漏乘常數項']];
+(function(){var items=[[203,'設未知數不寫單位、折扣乘錯（9 折是 ×0.9）'],[204,'「倍多幾」順序寫反'],[205,'設錯對象、只答一個價錢'],[206,'分配多出／不足正負號、兩種表示法相等沒看出來'],[207,'折扣 8 折是 ×0.8 不是減 8、括號沒整包乘'],[208,'圖形面積公式漏除以 2、分割漏一塊'],[209,'年齡只加一個人、年齡差會變'],[210,'速率公式混淆、單位不一致'],[211,'解出小數張數就寫答案、不檢驗情境合理性'],[212,'驗算只代方程式不回情境、只答 x 不寫單位與所求'],[213,'相反數寫成相等、跳躍方向寫反'],[216,'總高度忘了扣底座、只答一個量'],[217,'設時間卻答時間、追趕除錯速率'],[219,'去分母漏乘常數項']];
  var sec=document.createElement('section');sec.className='page';sec.dataset.no='212';
  sec.innerHTML='<div class="phead rev"><span class="no">整理</span><span>3-3　應用問題</span></div>'
- +'<div class="pinkhead">迷 思 概 念 總 整 理</div><p>這些想法很常見，先自己檢查，再點回原頁看動畫講解。</p>'
- +items.map(function(it){return '<div class="review"><b>'+it[1]+'</b> <button data-goto="'+it[0]+'">↩ 回 p.'+it[0]+' 看講解</button>'
-  +'<div class="ans hintbox"><span class="lab">教師教學提醒</span> 提問診斷：請學生把答案代回原情境（不是移項後的式子），檢查單位、所求與合理性，讓矛盾自己浮現。</div></div>'}).join('')
- +'<p class="tonly blue">教師模式：每張卡下方顯示教學提醒；學生模式請用各頁迷思卡的快速自我檢查。</p>';
+ +'<div class="pinkhead">迷 思 概 念 總 整 理</div>'
+ +items.map(function(it){return '<div class="review"><b>'+it[1]+'</b> <button data-goto="'+it[0]+'">↩ p.'+it[0]+'</button>'
+  +'</div>'}).join('')
+ ;
  var pages=document.querySelectorAll('.page'),idx=-1;
  pages.forEach(function(p,i){if(p.dataset.no==='212')idx=i});
  var bookEl=document.getElementById('book');
@@ -2132,22 +2247,22 @@ function frac1Steps(den,rhs){
   {eq:X+' ＝ （'+String(rhs).replace('-','−')+'）×（'+String(den).replace('-','−')+'）',say:'逐項乘：左邊、右邊每一邊都乘 '+denS+'，符號一起乘。',anim:'denom',chip:denP},
   {eq:X+' ＝ '+String(ans).replace('-','−'),say:'驗算：把 '+X+'＝'+ans+' 代入，'+ans+'÷'+denP+'＝'+rhs+' ✓',anim:'check'}]}}
 var SIMILAR=[
- {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫（1）比 x 小 3 的數是 −5',
+ {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫 1',
   q:'將文字敘述改寫成一元一次方程式：比 '+X+' 小 3 的數是 −5，列方程式為 '+X+'－3＝＿＿＿',
   ans:[-5,1],steps:[S('比 '+X+' 小 3 ＝ '+X+'－3','「比 '+X+' 小 3」從 '+X+' 減 3，順序照文字。','relation'),
    S(X+'－3 ＝ －5','⚠ 迷思：減法順序不能交換，不能寫 3－'+X+'。「是 −5」放等號右邊。','check')],
   hints:['圈出「比…小」和「是」。','路線：先寫比 '+X+' 小 3 的式子，再等於 −5。','半成品：'+X+'－3＝＿＿＿。']},
- {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫（2）比 x 大 5 的數是 7',
+ {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫 2',
   q:'將文字敘述改寫成一元一次方程式：比 '+X+' 大 5 的數是 7，列方程式為 '+X+'＋5＝＿＿＿',
   ans:[7,1],steps:[S('比 '+X+' 大 5 ＝ '+X+'＋5','「比 '+X+' 大 5」從 '+X+' 加 5。','relation'),
    S(X+'＋5 ＝ 7','⚠ 迷思：「大」是加不是減。「是 7」放等號右邊。','check')],
   hints:['圈出「比…大」和「是」。','路線：先寫比 '+X+' 大 5 的式子，再等於 7。','半成品：'+X+'＋5＝＿＿＿。']},
- {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫（3）x 的三分之二倍是 6',
+ {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫 3',
   q:'將文字敘述改寫成一元一次方程式：'+X+' 的 '+F(2,3)+' 倍是 6，列方程式為 '+F(2,3)+X+'＝＿＿＿',
   ans:[6,1],steps:[S(X+' 的 '+F(2,3)+' 倍 ＝ '+F(2,3)+'×'+X,X+' 的幾倍就是幾乘以 '+X+'。','relation'),
    S(F(2,3)+X+' ＝ 6','⚠ 迷思：'+F(2,3)+X+' 是乘法不是加法。「是 6」放等號右邊。','check')],
   hints:['圈出「的幾倍」和「是」。','路線：倍數乘未知數，再等於 6。','半成品：'+F(2,3)+X+'＝＿＿＿。']},
- {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫（4）把 x 分成 3 等分',
+ {page:204,lvl:'易',ref:'例 1',type:'manual',title:'文字改寫 4',
   q:'將文字敘述改寫成一元一次方程式：把 '+X+' 分成 3 等分，每一等分是 5，列方程式為 '+F(X,3)+'＝＿＿＿',
   ans:[5,1],steps:[S('把 '+X+' 分成 3 等分，每份 ＝ '+F(X,3),'被分的量 '+X+' 放分子，分成 3 份分母是 3。','relation'),
    S(F(X,3)+' ＝ 5','⚠ 迷思：分子分母不能顛倒，不能寫 '+F(3,X)+'。每一等分是 5。','check')],
@@ -2160,7 +2275,7 @@ var SIMILAR=[
    S('9'+X+' ＝ 117，'+X+' ＝ 13','移項合併後兩邊同除以 9，得紅豆 13 元。','bal-div'),
    S('驗算：肉鬆 16 元，4×16＋5×13＝129 ✓','答：肉鬆麵包每個 16 元，紅豆麵包每個 13 元，兩個都要答。','check')],
   hints:['圈關鍵：肉鬆＝紅豆＋3；總共 129 元。','表格：紅豆 '+X+'×5，肉鬆（'+X+'＋3）×4。','半成品：4（'+X+'＋3）＋5'+X+'＝129。']},
- {page:205,lvl:'易',ref:'例 2',type:'mcq',title:'山泉水特價（90 年基測）',
+ {page:205,lvl:'易',ref:'例 2',type:'mcq',title:'山泉水特價',
   q:'某地區山泉水的售價，每逢假日以特價出售：平日 70 元／公升，特價 ？元／公升；水桶（容量 3 公升）60 元／個。若阿惠假日到此地區遊玩，用販賣的水桶裝 6 公升的山泉水回家飲用，共花了 330 元，則山泉水的特價每公升為多少元？【90 年第二次基本學測】',
   opts:['A 35 元','B 45 元','C 55 元','D 65 元'],correct:0,
   feed:['答對了！水桶需 2 個共 120 元，水錢 210 元，210÷6＝35 元。','⚠ 忘了水桶要買幾個？6 公升需要 2 個 3 公升水桶。','⚠ 水桶錢要先扣掉：330－120＝210，再除以 6。','⚠ 把平日價當特價了，要用總花費反推。'],
@@ -2170,7 +2285,7 @@ var SIMILAR=[
    S('6'+X+' ＝ 210，'+X+' ＝ 35','移項合併後兩邊同除以 6，得特價 35 元／公升，選 A。','bal-div'),
    S('驗算：6×35＋120＝330 ✓','回情境驗算符合。答：特價每公升 35 元，選 A。','check')],
   hints:['圈關鍵：水桶容量 3 公升，裝 6 公升要幾個桶？','路線：先算水桶錢，再列水錢＋桶錢＝330。','半成品：6'+X+'＋120＝330。']},
- {page:206,lvl:'易',ref:'例 3',type:'manual',title:'以 y 人列式填空',
+ {page:206,lvl:'易',ref:'例 3',type:'manual',title:'列式填空',
   q:'某校新生編班，班級數固定，設新生共有 '+Y+' 人。每班 25 人則多出 10 人，班級數可表示為 '+F(Y+'－10',25)+' 班；每班 27 人則不足 20 人，班級數可表示為 '+F(Y+'＋20',27)+' 班。依題意列式 '+F(Y+'－10',25)+'＝'+F(Y+'＋20',27)+'，解得 '+Y+'＝＿＿＿ 人',
   ans:[385,1],steps:[S('設新生共有 '+Y+' 人','這次設總人數，相等關係換成班級數相同。','setx'),
    S('班級數 ＝ '+F(Y+'－10',25)+' ＝ '+F(Y+'＋20',27),'⚠ 迷思：多出 10 表示先扣掉 10 人再除以 25；不足 20 表示要補 20 人再除以 27，正負號和例 3 相反，因為設的量不同。','relation'),
@@ -2197,7 +2312,7 @@ var SIMILAR=[
    S('1080 ＝ 0.3'+X+'，'+X+' ＝ 3600','移項合併後兩邊同除以 0.3，得 '+X+'＝3600。','bal-div'),
    S('驗算：售價 4000，7 折 2800，比預算 3600 少 800 ✓','回情境驗算符合。答：振興預算是 3600 元。','check')],
   hints:['圈關鍵：售價＝預算＋400；7 折乘 0.7；新售價＝預算－800。','路線：設預算 '+X+' →（'+X+'＋400）×0.7＝'+X+'－800。','半成品：0.7'+X+'＋280＝'+X+'－800。']},
- {page:208,lvl:'易',ref:'例 5',type:'manual',title:'梯形 ABCD 求 a',
+ {page:208,lvl:'易',ref:'例 5',type:'manual',title:'梯形求 a',
   q:'如圖，梯形 ABCD 中，上底為 2<i>a</i> 公分，下底為（5<i>a</i>＋2）公分，高為 6 公分，若梯形 ABCD 的面積為 48 平方公分，則 <i>a</i>＝＿＿＿'+TRAP,
   ans:[2,1],steps:[S('梯形面積 ＝（2<i>a</i>＋5<i>a</i>＋2）×6÷2','⚠ 迷思：梯形面積（上底＋下底）×高÷2，除以 2 不能漏。','relation',null,TRAP),
    S('（7<i>a</i>＋2）×3 ＝ 48','先合併上底下底，再乘高除以 2：6÷2＝3。','map'),
@@ -2249,23 +2364,22 @@ function simUpdateProgress(){
   var page=sec.dataset.page,items=SIMILAR.filter(function(x){return String(x.page)===page});
   var done=items.filter(function(x){return simDone[x._id]}).length;
   var allDone=Object.keys(simDone).length;
-  sec.querySelector('.sim-progress').textContent='類似題進度：本頁 '+done+'／'+items.length+' 題完成；全書 '+allDone+'／'+SIMILAR.length+' 題完成。';
+  sec.querySelector('.sim-progress').textContent='本頁 '+done+'／'+items.length+'・全書 '+allDone+'／'+SIMILAR.length;
   var wrong=items.filter(function(x){return simWrong[x._id]&&!simDone[x._id]});
   sec.querySelector('.sim-review').textContent=wrong.length?
-   '錯題回顧：'+wrong.map(function(x){return x.title}).join('、')+'（點該題「看影片」看逐步說明，再回來重答）':''})}
+   '錯題：'+wrong.map(function(x){return x.title}).join('、'):''})}
 (function(){
  var byPage={};
  SIMILAR.forEach(function(it,i){it._id='sim'+i;(byPage[it.page]=byPage[it.page]||[]).push(it)});
  Object.keys(byPage).forEach(function(page){
   var sec=document.querySelector('.page[data-no="'+page+'"]');if(!sec)return;
   var wrap=document.createElement('div');wrap.className='similar-sec';wrap.dataset.page=page;
-  wrap.innerHTML='<h3 style="color:#2e5c0e">✏️ 類似題練習（重新布題）</h3>'
-   +'<p>先自己作答，再看逐步說明影片；答錯會給迷思回饋並記在錯題回顧。</p>'
+  wrap.innerHTML='<h3 style="color:#2e5c0e">✏️ 類似題</h3>'
    +'<div class="sim-progress"></div><div class="sim-review"></div>';
   byPage[page].forEach(function(it){
    var built,ans,hints,title=it.title;
    if(it.type==='lin'){built=linSteps(it.a,it.b,it.c,it.d,it.v,it.orig);ans=built.ans;
-    title=title||('解方程式（'+it.ref+' 類似）');
+    title=title||'解方程式';
     var semi=(built.coef[0]===1&&built.coef[1]===1)
       ?('<i>'+it.v+'</i> ＝ '+fmtRat(rat(it.d))+(rat(it.b)[0]!==0?(' '+(rat(it.b)[0]<0?'＋':'−')+' '+fmtRat([Math.abs(rat(it.b)[0]),rat(it.b)[1]])):'')+' ＝ ＿＿＿，把右邊算出來。')
       :(fmtSide(built.coef,[0,1],it.v)+' ＝ '+fmtRat(built.rhs)+'，等號兩邊同時除以 '+fmtRat(built.coef)+'，<i>'+it.v+'</i>＝＿＿＿。');
@@ -2273,7 +2387,7 @@ function simUpdateProgress(){
      '路線：移項變號→合併→係數化 1→驗算。',
      semi]}
    else if(it.type==='frac1'){built=frac1Steps(it.den,it.rhs);ans=built.ans;
-    title=title||('解方程式（'+it.ref+' 類似）');
+    title=title||'解方程式';
     var denS=String(it.den).replace('-','−'),rhsS=String(it.rhs).replace('-','−');
     hints=['分母 '+denS+' 代表 '+X+' 被除以 '+denS+'，先圈出分母。',
      '路線：等號兩邊同時乘以 '+denS+'，每一邊都乘。',
@@ -2287,12 +2401,12 @@ function simUpdateProgress(){
     var q=it.q||('解下列一元一次方程式：<span class="eq">'+built.steps[0].eq+'</span>，<i>'+(it.v||'x')+'</i>＝＿＿＿');
     var wrong={};if(ans[0]!==0)wrong[ansStr([-ans[0],ans[1]])]='符號錯了：檢查移項變號與除以負數，答案的正負號再想一次。';
     quizHtml=fill(q,[ansStr(ans),ansStr(ans).replace('-','−')],
-     '答對了！答案是 '+fmtRat(ans)+'。點下面「看影片」看完整逐步說明。',wrong,'填答案（分數用斜線輸入）')}
+     '✓ 答案 '+fmtRat(ans),wrong,'填答案（分數用斜線輸入）')}
    div.innerHTML='<div class="sim-head"><span class="sim-lvl '+(it.lvl==='中'?'mid':'easy')+'">'+it.lvl+'</span>'
-    +'<span class="sim-ref">類似題練習・對應'+it.ref+'</span><b>'+title+'</b>'
-    +'<span class="tonly blue">教師答案：'+(it.type==='mcq'?it.opts[it.correct]:fmtRat(ans))+'</span></div>'
+    +'<b>'+title+'</b>'
+    +'<span class="tonly blue">教師答案：'+(it.type==='mcq'?it.opts[it.correct]:fmtRat(ans))+'（對應'+it.ref+'）</span></div>'
     +quizHtml+ladder(hints)
-    +gatedPlayer('類似題（'+it.lvl+'・'+it.ref+'）'+title,built.steps);
+    +gatedPlayer('類似題・'+title,built.steps);
    wrap.appendChild(div);
    div.querySelectorAll('[data-player]').forEach(initPlayerEl);
    div.querySelectorAll('[data-mcq]').forEach(function(el){initMcqEl(el);
@@ -2306,7 +2420,7 @@ function simUpdateProgress(){
     function check(){var v=inp.value.trim().replace(/\s/g,'').replace('−','-');
      var ok=d.accept.some(function(a){return v===String(a).replace('−','-')});
      fb.className='fb '+(ok?'ok':'no');
-     fb.innerHTML=(ok?'✓ ':'✗ ')+(ok?d.ok:(d.wrong[v]||d.wrong[inp.value.trim()]||'再想一想：打開三層提示，或點下面「看影片」看逐步說明後再重答。'));
+     fb.innerHTML=(ok?'✓ ':'✗ ')+(ok?d.ok:(d.wrong[v]||d.wrong[inp.value.trim()]||'再想一想，看提示或影片後重答。'));
      if(ok){simDone[it._id]=1;delete simWrong[it._id]}else simWrong[it._id]=1;
      div.querySelectorAll('.gated').forEach(function(g){g.classList.add('unlocked')});
      simUpdateProgress()}
@@ -2500,41 +2614,141 @@ body.teacher #askModeBtn{display:inline-block}
  #vidAsk{max-height:56%}.drag-chip{left:6%}.drag-chip.flipped{right:6%}}
 @media(prefers-reduced-motion:reduce){.ask-card{animation:none}}
 </style>
+<style>
+/* ===== 影片播放器改版：近全螢幕＋三區＋降低認知負荷 =====
+   一次一個焦點：當前步大字＋唯一圖解；舊步驟淡化縮小只留算式；
+   原題縮成上方關鍵句（可捲看全文）；字幕只留當前一句；
+   路線圖／圖例／章節／字幕稿／提示全收進「⋯ 更多」。 */
+#vidModal{padding:0;background:#0b1a24}
+#vidPanel{width:98vw;height:97svh;max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:10px clamp(10px,2vw,26px) 12px;border-radius:16px}
+#vidPanel:fullscreen{width:100%;height:100svh;border-radius:0}
+#vidHead{flex:none;margin-bottom:6px}
+#vidTitle{font-size:clamp(16px,2.6vw,22px)}
+#vidTime{color:#9fd3ef;font-size:.92em;white-space:nowrap}
+#vidStageWrap{flex:1;min-height:0;width:100%;margin:0}
+#vidStage{height:100%;aspect-ratio:auto;padding:clamp(10px,2.4vh,22px) clamp(10px,3vw,40px);gap:10px;border-radius:16px}
+#vidPanel.asking #vidStage{height:100%}
+#vidPanel.gated-vid #vidMore{visibility:hidden}
+#vidBoard{gap:10px;padding:4px 2px}
+#vidBoard .brow{width:100%;max-width:1080px;margin:0 auto}
+#vidBoard .bstage{display:none}
+#vidBoard .bkind{background:#e1f2fc;color:#0878ad;font-size:.85em}
+#vidBoard .brow.now .bkind{background:#29a7df;color:#fff}
+#vidBoard .misbadge{font-size:.85em}
+/* 當前步：唯一焦點，大字、留白 */
+#vidBoard .brow.now{padding:16px 20px 18px;border-color:#29a7df;box-shadow:0 6px 24px rgba(8,120,173,.16);animation:vidRowIn .45s ease}
+@keyframes vidRowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#vidBoard .brow.now .beq{font-size:clamp(27px,4.6vw,44px);line-height:1.5}
+/* 圖解只出現當前步需要的那一個，晚一步淡入：先看到算式哪裡變了；
+   圖解說明句與字幕重複，拿掉，只留字幕一句 */
+#vidBoard .diag{margin-top:12px;padding:12px;background:#fbfdff;border-style:solid;border-color:#e3edf3;animation:vidDiagIn .5s ease .35s both}
+@keyframes vidDiagIn{from{opacity:0}to{opacity:1}}
+#vidBoard .diag .cap{display:none}
+#vidBoard .diag-map .dterm .mul,#vidBoard .diag-milk .dterm .mul,#vidBoard .diag-read .dterm .mul,#vidBoard .diag-setx .dterm .mul,#vidBoard .diag-relation .dterm .mul{display:none}
+#vidBoard .diag-map .dterm,#vidBoard .diag-milk .dterm,#vidBoard .diag-read .dterm,#vidBoard .diag-setx .dterm,#vidBoard .diag-relation .dterm{padding-top:5px}
+#vidBoard .sidebox small{display:none}
+/* 舊步驟：淡化縮小，只留算式一行，標記與分色退場 */
+#vidBoard .brow.done{opacity:.5;padding:5px 14px;border-color:#e3edf3;background:#fbfdff}
+#vidBoard .brow.done .brow-head,#vidBoard .brow.done .diag,#vidBoard .brow.done .struct{display:none}
+#vidBoard .brow.done .beq{font-size:clamp(16px,2.4vw,21px);line-height:1.4}
+#vidBoard .brow.done .subst-val{background:transparent;border-color:#cfd8dc;color:#607d8b;animation:none}
+#vidBoard .brow.done .hl,#vidBoard .brow.done .hlg,#vidBoard .brow.done .hlb{background:transparent;border-color:transparent}
+#vidBoard .brow.done i{background:transparent;border-color:#cfd8dc;color:#455a64}
+/* 原題：第一幕大字；之後縮成上方關鍵句，可捲看全文 */
+#vidBoard .brow.qrow{opacity:1}
+.seek-mark{width:18px;height:18px;font-size:11px;top:-9px}
+.seek-mark:nth-of-type(even){top:17px}
+#vidBoard .brow.qrow.now .orig-q{font-size:clamp(24px,4.2vw,40px);line-height:1.6}
+#vidBoard .brow.qrow.done{max-height:88px;overflow-y:auto;opacity:.85;padding:8px 16px}
+#vidBoard .brow.qrow.done .orig-label{display:none}
+#vidBoard .brow.qrow.done .orig-q{font-size:clamp(16px,2.5vw,21px);line-height:1.5}
+#vidBoard .orig-q svg.fig{max-height:40dvh;width:auto;max-width:100%}
+#vidBoard .brow.qrow .figcap{display:none}
+/* 提問紀錄不重複佔位：進行中只看下方提問卡，答完只留一行結果 */
+#vidBoard .brow.askrow.now{display:none}
+#vidBoard .brow.askrow.done .beq{display:none}
+/* 字幕：只留當前一句 */
+#vidSub{font-size:clamp(18px,2.8vw,27px);line-height:1.55;padding:12px 20px;border-radius:12px;max-width:1080px;margin:0 auto;width:100%}
+/* 提問時畫面更空：步驟區淡化，只剩問題一句＋選項大按鈕 */
+#vidPanel.asking #vidBoard{opacity:.38;filter:saturate(.35);min-height:90px}
+#vidAsk{max-height:64%}
+/* 提問覆蓋在舞台上，不推擠步驟區，版面不跳 */
+#vidAsk.on{position:absolute;left:clamp(8px,3vw,40px);right:clamp(8px,3vw,40px);bottom:12px;z-index:4;max-height:74%}
+#vidToast{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);z-index:5;background:rgba(8,20,30,.88);color:#fff;font-weight:800;border-radius:999px;padding:6px 20px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#vidToast.on{opacity:1}
+#vidBoard,.board,#vidMore,#vidTranscript,#toc .panel,#catPanel{overscroll-behavior:contain}
+#vidAsk .ask-card{max-width:1080px;margin:0 auto;padding:18px 22px;border-width:2.4px}
+#vidAsk .ask-badge,#vidAsk .ask-count,#vidAsk .ask-type{display:none}
+#vidAsk .ask-head{margin:0}
+#vidAsk .ask-q{font-size:clamp(21px,3.6vw,32px);line-height:1.6}
+#vidAsk .ask-opt{min-height:60px;font-size:clamp(18px,3vw,25px);padding:12px 18px}
+/* 下方一條控制列 */
+#vidControls{flex:none;flex-wrap:nowrap;gap:8px;margin-top:10px}
+#vidControls button{min-height:46px;padding:4px 16px;font-size:1.02em;white-space:nowrap}
+#vidPlay{min-width:112px;font-size:1.1em}
+#vidSeekWrap{flex:1 1 auto;min-width:70px}
+#vidSpeeds button{min-width:58px}
+/* 「⋯ 更多」摺疊區：其餘功能全收這裡，預設不顯示 */
+#vidMore{display:none;flex:none;max-height:44dvh;overflow-y:auto;background:#162f40;border-radius:14px;padding:12px 16px;margin-top:10px}
+#vidMore.open{display:block}
+#vidMore .more-row{display:flex;flex-wrap:wrap;gap:6px}
+#vidMore button{background:#1d3a4d;color:#fff;border-color:#3d6a86;padding:3px 14px}
+#vidMore button.on{background:#29a7df;border-color:#29a7df}
+#vidScaffold{justify-content:flex-start;margin-top:10px}
+#vidChapters{justify-content:flex-start}
+#vidTranscript{max-height:150px}
+#vidTranscript svg{max-height:72px;width:auto;max-width:100%}
+#vidLegend{text-align:left}
+@media(max-width:640px){
+ #vidPanel{width:100vw;height:100svh;border-radius:0;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #vidStage{height:100%;padding:10px 10px}
+ #vidBoard .brow.now{padding:12px 12px 14px}
+ #vidControls{gap:4px}#vidControls button{padding:4px 7px;min-height:44px}
+ #vidPlay{min-width:82px}#vidSeekWrap{min-width:44px}
+ #vidSpeeds button{min-width:48px}#vidMoreBtn{padding:4px 7px}
+ #vidAsk{max-height:66%}}
+@media(prefers-reduced-motion:reduce){#vidBoard .brow.now,#vidBoard .diag{animation:none}}
+</style>
 <div id="vidModal" role="dialog" aria-modal="true" aria-label="影片播放器"><div id="vidPanel">
-<div id="vidHead"><span id="vidTitle"></span><button id="vidFs" title="全螢幕">⛶ 全螢幕</button><button id="vidClose" title="關閉影片">✕ 關閉</button></div>
+<div id="vidHead"><span id="vidTitle"></span><span id="vidTime"></span><button id="vidClose" title="關閉影片">✕ 關閉</button></div>
 <div id="vidStageWrap"><div id="vidStage">
 <div id="vidRoute"></div><div id="vidBoard" tabindex="0" aria-label="累積步驟黑板（可往上捲回看）"></div>
-<div id="vidAsk" aria-label="迷思提問（答完再繼續播放）"></div>
+<div id="vidAsk" aria-label="迷思提問（答完再繼續播放）"></div><div id="vidToast" role="status"></div>
 <div id="vidSub"></div>
-<div id="vidGate"><div class="big">⏸ 先看原題，想一想</div><div id="vidGateQ"></div><p>先看清楚上面的原題，自己作答或打開提示想一想，再開始播放步驟，學得更牢。</p>
-<div><button id="vidGateGo" class="primary" style="font-size:1.05em">我已作答，開始播放 ▶</button>
+<div id="vidGate"><div class="big">⏸ 先作答</div><div id="vidGateQ"></div>
+<div><button id="vidGateGo" class="primary" style="font-size:1.05em">開始播放 ▶</button>
 <button id="vidGateBack">回去作答</button></div></div>
 </div></div>
-<div id="vidScaffold"><span class="level" id="vidLevel"></span>
-<button type="button" data-hint="0">提示1 看圖圈關鍵</button>
-<button type="button" data-hint="1">提示2 路線下一步</button>
-<button type="button" data-hint="2">提示3 半成品關鍵</button>
-<button type="button" id="vidAskToggle" title="教師模式：關閉後純播放，不停下來提問">❓ 互動提問：開</button>
-<span id="vidKey"></span></div>
-<div id="vidLegend">圖例：<span class="st-chip st-x">藍框 未知數</span> <span class="st-chip st-num">橘框 常數</span> <span class="st-chip st-change">粉紅 這一步變動</span> 圓框是代入的數字（每個值一色，與教師紅字答案不同，圓框底色可分辨）</div>
-<div id="vidChapters"></div>
-<div id="vidControls">
-<button id="vidPrev" title="上一步">⏮ 上一步</button>
-<button id="vidPlay">▶ 播放</button>
-<button id="vidNext" title="下一步">下一步 ⏭</button>
+<div id="vidMore" aria-label="更多功能">
+<div class="more-row">
 <button id="vidReplay" title="重播">↺ 重播</button>
-<span id="vidSeekWrap"><input type="range" id="vidSeek" min="0" max="100" step="1" value="0" aria-label="影片進度（拖曳跳步，？是迷思提問點）"></span>
-<span id="vidTime"></span>
-<span class="vid-group"><span class="lab">倍速</span><span id="vidSpeeds"></span></span>
 <button id="vidMute" title="靜音開關">🔊 旁白</button>
 <button id="vidSubBtn" class="on" title="字幕開關">字幕</button>
+<button type="button" id="vidAskToggle" title="教師模式：關閉後純播放">❓ 提問：開</button>
 </div>
+<div id="vidScaffold"><span class="level" id="vidLevel"></span>
+<button type="button" data-hint="0">提示 1</button>
+<button type="button" data-hint="1">提示 2</button>
+<button type="button" data-hint="2">提示 3</button>
+<span id="vidKey"></span></div>
+<div id="vidLegend">圖例：<span class="st-chip st-x">藍框 未知數</span> <span class="st-chip st-num">橘框 常數</span> <span class="st-chip st-change">粉紅 這一步變動</span> 圓框是代入的數字（每個值一色，點算式中的項可看說明）</div>
+<div id="vidChapters"></div>
 <div id="vidTranscript" aria-label="字幕稿（點任一句跳到該步）"></div>
 <div id="vidNote"></div>
+</div>
+<div id="vidControls">
+<button id="vidPrev" title="上一步" aria-label="上一步">⏮</button>
+<button id="vidPlay">▶ 播放</button>
+<button id="vidNext" title="下一步" aria-label="下一步">⏭</button>
+<span id="vidSeekWrap"><input type="range" id="vidSeek" min="0" max="100" step="1" value="0" aria-label="影片進度（拖曳跳步，？是迷思提問點）"></span>
+<span id="vidSpeeds"></span>
+<button id="vidFs" title="全螢幕" aria-label="全螢幕">⛶</button>
+<button id="vidMoreBtn" title="更多功能" aria-expanded="false">⋯ 更多</button>
+</div>
 </div></div>
 <div id="vidCatalog" role="dialog" aria-modal="true" aria-label="影片目錄"><div id="catPanel">
-<h2>🎬 影片目錄</h2><div id="catCount"></div><div id="catList"></div>
-<button onclick="document.getElementById('vidCatalog').classList.remove('open')" style="margin-top:14px">關閉</button>
+<h2>🎬 目錄</h2><div id="catCount"></div><div id="catList"></div>
+<button onclick="closeCatalog()" style="margin-top:14px">關閉</button>
 </div></div>
 <script>
 /* ===== 逐題影片：頁內影片播放器（動畫＋中文旁白＋同步字幕＋時間軸） ===== */
@@ -2571,21 +2785,21 @@ function speakText(html){return speechifyText(htmlToText(html,true))}
 function dispText(html){return htmlToText(html,false)}
 function summaryFor(title,steps){
  var corpus=title+' '+steps.map(function(s){return dispText(s.say)}).join(' ');
- if(/合理|正整數/.test(corpus))return '總結：解完一定要檢查情境——張數、隻數、枚數必須是正整數，否則不合理、無解。';
- if(/折/.test(corpus))return '總結：折扣問題先設預算或原價，幾折乘零點幾、括號整包乘；最後回情境驗算並寫單位。';
- if(/分配|多出|不足|編班|灶|民宿|糖果/.test(corpus))return '總結：分配問題找同一總數的兩種表示法，多出加、不足減，兩式相等列方程式。';
- if(/年齡|歲/.test(corpus))return '總結：年齡問題用表格寫兩人各時間點的年齡，兩人同時加減、年齡差不變；答案回應所問。';
- if(/速率|每小時|環島|上山|順風|工程|階梯/.test(corpus))return '總結：速率問題先寫公式與單位，找時間相同或距離關係列式，最後回情境驗算。';
- if(/面積|梯形|三角形|長方形/.test(corpus))return '總結：圖形問題相等關係常是面積兩種算法，公式寫完整、分割逐塊算。';
- if(/費用|價錢|票|麵包|豆腐|捐款|咖啡|組合/.test(corpus))return '總結：費用問題用表格整理單價、數量、小計，總和相等列式；所問的每個價錢都要答。';
- return '總結：讀題圈關鍵、設未知數寫單位、找相等關係列方程式、解方程式，最後回情境驗算、寫答案含單位。'}
+ if(/合理|正整數/.test(corpus))return '張數、隻數、枚數要是正整數，否則無解。';
+ if(/折/.test(corpus))return '幾折乘零點幾，括號整包乘；驗算寫單位。';
+ if(/分配|多出|不足|編班|灶|民宿|糖果/.test(corpus))return '同一總數兩種表示法，多出加、不足減。';
+ if(/年齡|歲/.test(corpus))return '兩人同時加減，年齡差不變。';
+ if(/速率|每小時|環島|上山|順風|工程|階梯/.test(corpus))return '先寫公式與單位，找時間或距離關係。';
+ if(/面積|梯形|三角形|長方形/.test(corpus))return '面積兩種算法相等，分割逐塊算。';
+ if(/費用|價錢|票|麵包|豆腐|捐款|咖啡|組合/.test(corpus))return '表格整理單價、數量、小計，總和相等。';
+ return '讀題、設未知數、找關係、列式、解、驗算寫答案。'}
 /* ---- 原題擷取：每支影片第一幕先完整列出原題，再進第一步 ---- */
 function cleanOrigClone(node){var c=node.cloneNode(true);
  c.querySelectorAll('.vid-btn,.fb,.ans,.tonly,.reveal,.lock,input,button.check').forEach(function(x){x.remove()});
  return c}
 function origWrap(label,html,stemText,sayHtml,narrHtml){
  return {label:label,stemText:stemText||plainText(html),sayHtml:sayHtml||html,narrHtml:narrHtml||html,
-  html:'<div class="orig-q"><div class="orig-label">'+escHtml(label)+'</div>'+html+'</div>'}}
+  html:'<div class="orig-q">'+html+'</div>'}}
 function quizOrigParts(quiz){
  var stemEl=quiz.querySelector(':scope > div');
  var stemHtml=stemEl?cleanOrigClone(stemEl).innerHTML:'';
@@ -2595,7 +2809,7 @@ function quizOrigParts(quiz){
  return {html:html,stemText:plainText(stemHtml)}}
 var origQuizIdx={};
 function findOrigForPlayer(el,title,steps,page){
- var label='課本 p.'+page+'・'+title,sec=el.closest('.page');
+ var label=title,sec=el.closest('.page');
  var sim=el.closest('.similar');
  if(sim){var sq=sim.querySelector('.quiz');
   if(sq){var sp=quizOrigParts(sq);return origWrap(label,sp.html,sp.stemText)}}
@@ -2607,7 +2821,7 @@ function findOrigForPlayer(el,title,steps,page){
   var n=parseInt(title.replace(/\D+/g,''),10)||1;
   var rows=sec.querySelectorAll('table tr'),row=rows[n];
   if(row&&row.children[0]){var cell=cleanOrigClone(row.children[0]).innerHTML;
-   return origWrap(label,'文字敘述：'+cell+'<div class="orig-note">把文字敘述列成一元一次方程式。</div>',plainText(cell))}}
+   return origWrap(label,cell,plainText(cell))}}
  if(sec&&title==='天平實驗'){
   var lab=sec.querySelector('[data-balance-lab]');
   if(lab){var lh=lab.querySelector('b').outerHTML+lab.querySelector('p').outerHTML;
@@ -2646,7 +2860,7 @@ function findOrigForPlayer(el,title,steps,page){
   if(qbar)break;sib=sib.previousElementSibling}
  if(qbar){var qh=cleanOrigClone(qbar).innerHTML;
   var sub=title.match(/（(\d)）/);
-  if(sub)qh+='<div class="orig-note">本支影片看'+'⑴⑵⑶'[+sub[1]-1]+'這一小題。</div>';
+  if(sub)qh+='<div class="orig-note">看 '+'⑴⑵⑶'[+sub[1]-1]+'</div>';
   return origWrap(label,qh,plainText(qbar.innerHTML))}
  if(para)return origWrap(label,cleanOrigClone(para).innerHTML,plainText(para.innerHTML));
  var fb=steps[0]&&steps[0].eq?steps[0].eq:title;
@@ -2662,30 +2876,20 @@ function buildVideoSteps(video){
   if(firstNorm.length>=3&&stemNorm.indexOf(firstNorm)>=0
      &&(firstNorm.indexOf('＝')>=0||firstNorm===stemNorm))
    dropped=vsteps.shift()}
- var dropSay=dropped?String(dropped.say||'').replace(/⚠\s*/g,''):'';
+ var dropSay=dropped?String(dropped.say||'').replace(/^⚠\s*(迷思：)?/,''):'';
  var content=[{eq:orig.html,
-   say:orig.sayHtml+(dropSay?'<br>先看清楚：'+dropSay:''),
+   say:orig.sayHtml+(dropSay?'<br>'+dropSay:''),
    anim:'pop',kind:'原題',orig:true,
-   narr:'原題。'+speakText(orig.narrHtml)+'。先看清楚題目，圈出已知和未知，想一想這題要用什麼方法。'
-     +(dropSay?speakText(dropSay):'')}];
+   narr:speakText(orig.narrHtml)+'。'+(dropSay?speakText(dropSay):'')}];
  vsteps.forEach(function(s,i){
   var mis=String(s.say||'').indexOf('⚠')>=0;
-  var eqSpeech=speakText(s.eq),saySpeech=speakText(s.say);
-  content.push({eq:s.eq,say:s.say,anim:s.anim,chip:s.chip,diag:s.diag,kind:mis?'迷思提醒':'第 '+(i+1)+' 步',mis:mis,
-   narr:(mis?'迷思提醒。':'')+(eqSpeech?eqSpeech+'。':'')+saySpeech})});
+  var sayClean=String(s.say||'').replace(/^⚠\s*(迷思：)?/,'');
+  content.push({eq:s.eq,say:sayClean,anim:s.anim,chip:s.chip,diag:s.diag,kind:mis?'迷思':'步驟 '+(i+1),mis:mis,
+   narr:speakText(sayClean)||speakText(s.eq)})});
  var sum=summaryFor(video.title,vsteps);
- content.push({eq:'一句總結',say:sum,anim:'check',kind:'總結',narr:sum});
+ content.push({eq:'總結',say:sum,anim:'check',kind:'總結',narr:sum});
  var infos=substInfoForSteps(content);
- content.forEach(function(st,j){st.subst=infos[j];
-  var cue='';
-  if(st.subst&&/代入|驗算|代回/.test(plainText(st.eq)+' '+plainText(st.say)))
-   cue+='把'+st.subst.colorName+'圓框的 '+st.subst.value+' 代進去。';
-  if(st.anim==='fly')cue+='看粉紅色這一項，沿著弧線跨過等號變號。';
-  else if(st.anim==='expand')cue+='看長條圖，括號外的數乘到每一項。';
-  else if(st.anim==='denom')cue+='看圖逐項點名，每一項都要乘，常數項也不能漏。';
-  else if(st.anim&&st.anim.indexOf('bal')===0)cue+='看天平，兩邊做相同的事。';
-  else if(st.anim==='check')cue+='看數線和左右兩邊。';
-  if(cue)st.narr=cue+st.narr});
+ content.forEach(function(st,j){st.subst=infos[j]});
  /* 互動式影片：安插迷思提問（原題後、關鍵步前、結尾驗算），播到自動暫停等學生作答 */
  var asks=makeAsks(vsteps,{title:video.title,stemText:orig.stemText,quizOpts:video.quizOpts,
   firstEq:dropped?dropped.eq:(vsteps[0]&&vsteps[0].eq)});
@@ -2698,13 +2902,12 @@ function buildVideoSteps(video){
  steps.asks=asks;
  return steps;
  function askStep(a){
-  return {eq:a.q,say:a.q,anim:'pop',kind:'❓ 迷思問題',ask:a,chip:a.type,routeIdx:a.route,
-   narr:'迷思問題。'+speakText(a.q)+'先想一想，選出正確做法。'}}}
+  return {eq:a.q,say:a.q,anim:'pop',kind:'❓ 提問',ask:a,chip:a.type,routeIdx:a.route,
+   narr:speakText(a.q)}}}
 /* ---- 收集每一題的影片 ---- */
 var VIDEOS=[];
 function pageNoOf(el){var sec=el.closest('.page');return sec?sec.dataset.no:'?'}
-function playerTitle(el){var b=el.querySelector('b');var t=b?b.textContent:'';
- return t.replace(/^🎬\s*逐題小動畫：/,'').replace(/^▶\s*一步一步看：/,'').trim()}
+function playerTitle(el){var b=el.querySelector('b');return shortTitle(b?b.textContent:'')}
 document.querySelectorAll('[data-player]').forEach(function(el){
  var v={title:playerTitle(el),steps:PLAYERS[el.dataset.player]||[],page:pageNoOf(el),el:el,kind:'player'};
  if(v.steps[0]&&v.steps[0].eq)v.titleHtml=v.steps[0].eq;
@@ -2713,7 +2916,7 @@ document.querySelectorAll('[data-player]').forEach(function(el){
  v.unlock=function(){el.classList.add('unlocked')};
  VIDEOS.push(v);
  var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';
- btn.textContent='▶ 看影片';btn.title='播放這一題的講解（旁白＋字幕）';
+ btn.textContent='▶ 看影片';btn.title='播放講解';
  btn.onclick=function(){openVideo(v)};
  var head=el.querySelector('b');if(head&&head.nextSibling)el.insertBefore(btn,head.nextSibling);else el.insertBefore(btn,el.firstChild)});
 /* 迷思卡快速檢查、代入表格：由題目回饋組成的影片 */
@@ -2721,25 +2924,25 @@ function quizVideo(quiz,titlePrefix){
  var feed=FEED[quiz.dataset.feed]||[],correct=+quiz.dataset.correct;
  var qEl=quiz.querySelector('div');var qHtml=qEl?qEl.innerHTML:'';
  var opts=[].map.call(quiz.querySelectorAll('.opts button'),function(b){return b.innerHTML});
- var steps=[{eq:qHtml,say:'先想一想，哪一個選項正確？不要急著看答案。',anim:'pop'}];
+ var steps=[{eq:qHtml,say:'哪一個選項正確？',anim:'pop'}];
  opts.forEach(function(o,i){steps.push({eq:o,anim:i===correct?'check':'pop',
   say:(i===correct?'':'⚠ ')+dispText(feed[i]||'')})});
  steps.push({eq:'正確答案：'+(opts[correct]||''),say:dispText(feed[correct]||''),anim:'check'});
  var qp=quizOrigParts(quiz);
- return {title:titlePrefix+speakText(qHtml).replace(/^快速自我檢查，/,'').slice(0,42),
+ return {title:titlePrefix?'迷思檢查':'選擇題',
   titleHtml:qHtml,steps:steps,page:pageNoOf(quiz),el:quiz,kind:'quiz',
   quizOpts:{opts:opts,correct:correct,feed:feed.map(function(f){return dispText(f||'')})},
-  orig:origWrap('課本 p.'+pageNoOf(quiz)+'・'+(titlePrefix?'迷思快速檢查':'選擇題'),qp.html,qp.stemText),
+  orig:origWrap(titlePrefix?'迷思檢查':'選擇題',qp.html,qp.stemText),
   locked:function(){return !quiz.dataset.answered&&!document.body.classList.contains('teacher')},
   unlock:function(){quiz.dataset.answered='1'}}}
 document.querySelectorAll('.quiz[data-mcq]').forEach(function(quiz){
  var card=quiz.closest('.hintbox');
  if(card&&card.textContent.indexOf('迷思概念')>=0){
-  var v=quizVideo(quiz,'迷思快速檢查：');VIDEOS.push(v);
+  var v=quizVideo(quiz,'迷思檢查・');VIDEOS.push(v);
   var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
   btn.onclick=function(){openVideo(v)};quiz.insertBefore(btn,quiz.firstChild)}});
 document.querySelectorAll('[data-subst]').forEach(function(el){
- var v={title:'代入找解：3x＋5＝14',steps:[
+ var v={title:'代入找解',steps:[
   {eq:'3'+X+'＋5 ＝ 14',say:'要找哪個 '+X+' 能讓等號成立，就把候選的數一個一個代入左邊。',anim:'bal'},
   {eq:'代入 '+X+'＝1：3×1＋5＝8',say:'左邊 8，不等於 14，所以 '+X+'＝1 不是解。',anim:'pop'},
   {eq:'代入 '+X+'＝2：3×2＋5＝11',say:'左邊 11，還是不等於 14，'+X+'＝2 也不是解。',anim:'pop'},
@@ -2752,7 +2955,7 @@ document.querySelectorAll('[data-subst]').forEach(function(el){
    :'方程式 <span class="eq">3'+X+'＋5＝14</span>，把 '+X+'＝1、2、3 分別代入左邊算算看，哪一個能讓等號成立？';
  var cand='候選的數：'+X+'＝<span class="subst-val subst-c0">1</span>、'
    +X+'＝<span class="subst-val subst-c1">2</span>、'+X+'＝<span class="subst-val subst-c2">3</span>（各用一色）';
- v.orig=origWrap('課本 p.'+v.page+'・代入找解',introHtml+'<div class="orig-note">'+cand+'</div>',
+ v.orig=origWrap('代入找解',introHtml+'<div class="orig-note">'+cand+'</div>',
    plainText(introHtml)+' 3x＋5＝14',introHtml+'<div>'+cand+'</div>',introHtml+'候選的數是 1、2、3。');
  VIDEOS.push(v);
  var wrap=document.createElement('div');wrap.className='widget-vid';
@@ -2780,7 +2983,7 @@ document.querySelectorAll('.quiz').forEach(function(quiz){
  if(quiz.querySelector(':scope > .vid-btn'))return;
  var v=matchVideo(quiz);
  var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
- btn.title='播放這一題的講解（旁白＋字幕）';
+ btn.title='播放講解';
  if(v){btn.onclick=function(){openVideo(v,
    function(){return v.locked()&&!quiz.dataset.answered},
    function(){quiz.dataset.answered='1';v.unlock()})}}
@@ -2817,27 +3020,28 @@ document.addEventListener('click',function(e){
 (function(){
  var bar=document.getElementById('bar');
  var btn=document.createElement('button');btn.id='vidCatBtn';btn.type='button';
- btn.textContent='🎬 影片目錄（'+VIDEOS.length+' 題）';
+ btn.textContent='🎬 目錄';
  var tocBtn=document.getElementById('tocBtn');
  bar.insertBefore(btn,tocBtn.nextSibling);
- btn.onclick=function(){document.getElementById('vidCatalog').classList.add('open')};
+ btn.onclick=function(){lockPage();document.getElementById('vidCatalog').classList.add('open')};
  var __askTotal=0,__simCount=0;VIDEOS.forEach(function(v){try{__askTotal+=(buildVideoSteps(v).asks||[]).length}catch(e){} if(v.el.closest('.similar'))__simCount++});window.__ASKTOTAL=__askTotal;window.__SIMCOUNT=__simCount;
- document.getElementById('catCount').innerHTML='全書共 <b>'+VIDEOS.length+'</b> 題有互動影片（課本題 '+(VIDEOS.length-__simCount)+' 題、類似題 '+__simCount+' 題），途中共有 <b>'+__askTotal+' 題迷思提問</b>，點任一題直接播放：每支先完整列出原題，再一步一步累積講解（中文旁白＋字幕），途中會停下來問 <b>❓ 迷思問題</b>，答完才繼續。學生模式會先停在原題「想一想」，作答後再播放步驟；教師模式可關閉互動提問純播放。';
+ document.getElementById('catCount').innerHTML='共 <b>'+VIDEOS.length+'</b> 支影片、<b>'+__askTotal+'</b> 題提問。點一題播放。';
  var list=document.getElementById('catList'),lastPage=null,lastGroup=null;
  VIDEOS.forEach(function(v){
-  var grp=v.el.closest('.similar')?'類似題練習':'課本題';
+  var grp=v.el.closest('.similar')?'類似題':'課本題';
   if(v.page!==lastPage||grp!==lastGroup){lastPage=v.page;lastGroup=grp;var h=document.createElement('div');
-   h.className='cat-page';h.textContent='課本 p.'+v.page+'・'+grp;list.appendChild(h)}
+   h.className='cat-page';h.textContent='p.'+v.page+'・'+grp;list.appendChild(h)}
   var b=document.createElement('button');b.type='button';
   b.textContent='▶ '+v.title;
   b.onclick=function(){document.getElementById('vidCatalog').classList.remove('open');openVideo(v)};
   list.appendChild(b)});
  document.getElementById('vidCatalog').addEventListener('click',function(e){
-  if(e.target===this)this.classList.remove('open')})})();
+  if(e.target===this)closeCatalog()})})();
 /* ---- 播放引擎 ---- */
 var vidModal=document.getElementById('vidModal'),vidPanel=document.getElementById('vidPanel');
 var V={video:null,steps:[],asks:[],i:0,playing:false,rate:1,muted:false,sub:true,hints:[true,true,true],holdScroll:false,cue:'',
- timer:null,safety:null,prog:null,gen:0,stepStart:0,elapsed:0,dur:3000,dragging:false,unlockFn:null};
+ timer:null,safety:null,prog:null,gen:0,stepStart:0,elapsed:0,dur:3000,dragging:false,unlockFn:null,
+ scheduled:false,utt:null,resumeInt:null,toastT:null};
 function isTeacher(){return document.body.classList.contains('teacher')}
 function curAsk(){var st=V.steps[V.i];return st&&st.ask?st.ask:null}
 function askWaiting(){var a=curAsk();return a&&askOnGlobal()&&!(a._state&&a._state.done)}
@@ -2860,29 +3064,41 @@ function stepDur(st){var n=(st.narr||'').length;
 function fmtTime(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function totalDur(){return V.steps.reduce(function(a,s){return a+stepDur(s)},0)}
 function clearTimers(){if(V.timer)clearTimeout(V.timer);if(V.safety)clearTimeout(V.safety);
- if(V.prog)clearInterval(V.prog);V.timer=V.safety=V.prog=null}
+ if(V.prog)clearInterval(V.prog);if(V.resumeInt)clearInterval(V.resumeInt);
+ V.timer=V.safety=V.prog=V.resumeInt=null;V.scheduled=false}
+/* 唯一跳步入口：同一幕不管旁白結束、語音錯誤或備援計時誰先到，都只排一次、只跳一步 */
+function requestAdvance(gen,delay){
+ if(gen!==V.gen||!V.playing||V.scheduled)return;
+ V.scheduled=true;if(V.safety){clearTimeout(V.safety);V.safety=null}
+ V.timer=setTimeout(function(){V.scheduled=false;
+  if(gen===V.gen&&V.playing)advance()},Math.max(0,delay))}
 function stopSpeech(){V.gen++;if(synth)synth.cancel()}
 function updatePlayBtn(){
- document.getElementById('vidPlay').textContent=askWaiting()?'🔊 再唸一次問題'
+ document.getElementById('vidPlay').textContent=askWaiting()?'🔊 再唸一次'
   :(V.playing?'⏸ 暫停':'▶ 播放')}
-function updateTime(){var st=V.steps[V.i];
+function updateTime(){var st=V.steps[V.i];if(!st)return;
  document.getElementById('vidTime').textContent=
- (V.i===0?'原題':(st&&st.ask?'❓ 迷思問題':'第 '+(V.i+1)+' 幕'))
- +'（'+(V.i+1)+'／'+V.steps.length+'）· 約 '+fmtTime(totalDur())}
+ (V.i===0?'原題':(st.ask?'提問':ROUTE[stageIdx(st)]))
+ +'・'+(V.i+1)+'／'+V.steps.length+' 步'}
 function renderStep(){
  var st=V.steps[V.i];
  var board=document.getElementById('vidBoard');
+ var prevTop=board.scrollTop,wasNear=board.scrollHeight-prevTop-board.clientHeight<70;
  renderCumulative(board,document.getElementById('vidRoute'),V.steps,V.i,
   V.steps.map(function(x){return x.subst}),
   V.steps.map(function(x){return x.kind}),
   function(j){return j===0?'qrow':(V.steps[j].kind==='總結'?'sumrow':'')},
   function(st){return st.ask&&!askOnGlobal()});
- if(V.holdScroll&&V.playing){/* 學生往上捲回看時不搶捲動 */}
- else board.scrollTop=board.scrollHeight;
- var sub=document.getElementById('vidSub'),prev=V.i>0?V.steps[V.i-1]:null;
- sub.innerHTML=(prev?'<div class="sub-prev">'+prev.kind+'：'+colorizeSubst(String(prev.say).replace(/⚠\s*/g,''),prev.subst)+'</div>':'')
-  +'<div class="sub-now"><span class="hl-now">'+st.kind+'</span>　'+colorizeSubst(String(st.say).replace(/⚠\s*/g,''),st.subst)+'</div>';
- sub.style.display=V.sub?'flex':'none';
+ if(V.i===0)board.scrollTop=0;
+ else if(V.holdScroll)board.scrollTop=prevTop; /* 捲回看舊步：絕不被自動捲走 */
+ else if(wasNear){ /* 本來就停在最新步：平順捲一小段跟上新步 */
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(board.scrollTo)board.scrollTo({top:board.scrollHeight,behavior:rm?'auto':'smooth'});
+  else board.scrollTop=board.scrollHeight}
+ else board.scrollTop=prevTop;
+ var sub=document.getElementById('vidSub');
+ sub.innerHTML='<div class="sub-now">'+(st.kind==='原題'?'相等關係在哪裡？':colorizeSubst(String(st.say).replace(/⚠\s*/g,''),st.subst))+'</div>';
+ sub.style.display='flex';sub.style.visibility=(V.sub&&!st.ask)?'visible':'hidden'; /* 預留高度，字幕出現/消失不推擠舞台 */
  updateKeyHint();
  document.querySelectorAll('#vidChapters button').forEach(function(b,j){
   b.classList.toggle('now',j===V.i);
@@ -2893,10 +3109,10 @@ function renderStep(){
   mk.classList.toggle('done',!!(s3&&s3.ask&&s3.ask._state&&s3.ask._state.done))});
  renderAsk();
  var tr=document.getElementById('vidTranscript');
+ var moreOpen=document.getElementById('vidMore').classList.contains('open');
  tr.querySelectorAll('.t-item').forEach(function(it,j){
   it.classList.toggle('now',j===V.i);
-  if(j===V.i)tr.scrollTop=Math.max(0,it.offsetTop-tr.offsetTop-46)});
- tr.style.display=V.sub?'block':'none';
+  if(j===V.i&&moreOpen)tr.scrollTop=Math.max(0,it.offsetTop-tr.offsetTop-46)});
  document.getElementById('vidPrev').disabled=V.i===0;
  document.getElementById('vidNext').disabled=V.i===V.steps.length-1
   ||(askWaiting()&&!isTeacher());
@@ -2909,7 +3125,7 @@ function renderAsk(){
  box.className='on';box.innerHTML='';vidPanel.classList.add('asking');
  var idx=V.asks.indexOf(a)+1;
  box.appendChild(createAskCard(a,{
-  label:'第 '+idx+'／'+V.asks.length+' 題',
+  label:idx+'／'+V.asks.length,
   teacherSkip:isTeacher(),
   onSpeak:function(t){speakNow(t)},
   onAnswered:function(){renderStep()},
@@ -2941,23 +3157,37 @@ function startStep(){
  V.prog=setInterval(function(){if(!V.playing||V.dragging)return;
   var frac=Math.min(1,(V.elapsed+Date.now()-V.stepStart)/V.dur);
   document.getElementById('vidSeek').value=V.i*100+frac*100},120);
+ /* 每步最短停留 V.dur（依旁白字數）：旁白提早結束或語音失敗，都等讀完才跳，不瞬間跳過 */
+ var remain=function(base){return Math.max(base,V.dur-V.elapsed-(Date.now()-V.stepStart))};
  if(synth&&!V.muted&&st.narr){
   setTimeout(function(){if(gen!==V.gen||!V.playing)return;
-   var u=new SpeechSynthesisUtterance(st.narr);
+   var u=new SpeechSynthesisUtterance(st.narr);V.utt=u;
    u.lang='zh-TW';if(zhVoice)u.voice=zhVoice;u.rate=V.rate;u.pitch=1;
-   var dwell=function(base){return Math.max(base,V.dur-V.elapsed-(Date.now()-V.stepStart))};
-   u.onend=function(){if(gen===V.gen&&V.playing){V.timer=setTimeout(advance,dwell(st.mis?1600:1000))}};
-   u.onerror=function(){if(gen===V.gen&&V.playing){V.timer=setTimeout(advance,dwell(600))}};
+   u.onend=function(){requestAdvance(gen,remain(st.mis?1400:900))};
+   u.onerror=function(e){
+    if(e&&(e.error==='canceled'||e.error==='interrupted'))return; /* 自己取消的，不算播完 */
+    requestAdvance(gen,remain(600))};
    synth.speak(u)},320);
-  V.safety=setTimeout(function(){if(gen===V.gen&&V.playing)advance()},
-   Math.max(V.dur*2.1,V.dur+7000));
+  if(synth.resume)V.resumeInt=setInterval(function(){
+   if(gen===V.gen&&V.playing&&synth.speaking)synth.resume()},9000);
+  V.safety=setTimeout(function(){requestAdvance(gen,0)},
+   Math.max(V.dur*1.9,V.dur+8000));
  }else{
-  V.timer=setTimeout(function(){if(gen===V.gen&&V.playing)advance()},
-   Math.max(500,V.dur-V.elapsed))}}
+  requestAdvance(gen,Math.max(600,V.dur-V.elapsed))}}
 function resetAsks(){V.asks.forEach(function(a){delete a._state})}
-function playVideo(){V.holdScroll=false;
+function hideToast(){var t=document.getElementById('vidToast');if(t)t.classList.remove('on')}
+function playVideo(keepPlace){
+ var b=document.getElementById('vidBoard');
+ V.holdScroll=keepPlace?!(b.scrollHeight-b.scrollTop-b.clientHeight<70):false;
+ hideToast();
  if(V.i>=V.steps.length-1&&!V.playing&&V.elapsed>0){resetAsks();V.i=0;V.elapsed=0;renderStep()}
  V.playing=true;V.elapsed=0;updatePlayBtn();startStep()}
+function userPause(){
+ if(!V.playing||askWaiting())return;
+ pauseVideo();
+ var t=document.getElementById('vidToast');
+ t.textContent='⏸ 已暫停，點播放繼續';t.classList.add('on');
+ clearTimeout(V.toastT);V.toastT=setTimeout(hideToast,2600)}
 function pauseVideo(){if(!V.playing)return;
  V.elapsed=Math.min(V.dur,V.elapsed+Date.now()-V.stepStart);
  V.playing=false;clearTimers();stopSpeech();updatePlayBtn()}
@@ -2967,16 +3197,23 @@ function jumpTo(i,keepPlaying){
  if(!isTeacher()&&askOnGlobal()){
   for(var j=0;j<V.steps.length;j++){var s=V.steps[j];
    if(s.ask&&!(s.ask._state&&s.ask._state.done)){if(i>j)i=j;break}}}
- V.i=i;V.elapsed=0;
+ V.i=i;V.elapsed=0;V.holdScroll=false; /* 使用者自己選的步，捲給他看 */
  clearTimers();stopSpeech();renderStep();
  if(keepPlaying&&V.playing)startStep();else{V.playing=false;updatePlayBtn()}}
-function closeVideo(){V.playing=false;clearTimers();stopSpeech();vidPanel.classList.remove('gated-vid');
+var pageLockY=null;
+function lockPage(){if(pageLockY===null){pageLockY=window.scrollY;document.body.style.overflow='hidden'}}
+function unlockPage(){if(pageLockY!==null){document.body.style.overflow='';
+ window.scrollTo(0,pageLockY);pageLockY=null}}
+function closeCatalog(){document.getElementById('vidCatalog').classList.remove('open');unlockPage()}
+function closeVideo(){var wasOpen=vidModal.classList.contains('open');
+ V.playing=false;clearTimers();stopSpeech();vidPanel.classList.remove('gated-vid');closeMore();hideToast();
  var askBox=document.getElementById('vidAsk');askBox.className='';askBox.innerHTML='';
  vidModal.classList.remove('open');
- if(document.fullscreenElement&&document.fullscreenElement===vidPanel)document.exitFullscreen()}
+ if(document.fullscreenElement&&document.fullscreenElement===vidPanel)document.exitFullscreen();
+ if(wasOpen)unlockPage()}
 function applyHints(){
  vidPanel.classList.toggle('hide-struct',!V.hints[0]);
- vidPanel.classList.toggle('hide-diag',!V.hints[0]);
+ vidPanel.classList.remove('hide-diag');
  vidPanel.classList.toggle('hide-route',!V.hints[1]);
  document.querySelectorAll('#vidScaffold button[data-hint]').forEach(function(b){
   b.classList.toggle('on',!!V.hints[+b.dataset.hint])});
@@ -2985,28 +3222,31 @@ function updateKeyHint(){
  var el=document.getElementById('vidKey');if(!el||!V.steps.length)return;
  var st=V.steps[V.i];if(!st)return;
  if(st.ask){el.textContent=isTeacher()?('🔑 迷思類型：'+st.ask.type)
-  :'🔑 先想一想：有同學的做法錯在哪裡？';return}
+  :'🔑 錯在哪一步？';return}
  var cue=st.chip?('這一步變動：'+plainText(st.chip)):('現在走到：'+ROUTE[stageIdx(st)]);
- el.textContent=V.hints[2]?('🔑 '+cue):'先想：這一步要變動哪一項？（提示3 看關鍵）'}
+ el.textContent=V.hints[2]?('🔑 '+cue):'這一步變動哪一項？'}
 document.querySelectorAll('#vidScaffold button[data-hint]').forEach(function(b){
  b.onclick=function(){var k=+b.dataset.hint;V.hints[k]=!V.hints[k];applyHints()}});
-document.getElementById('vidBoard').addEventListener('wheel',function(){V.holdScroll=true},{passive:true});
-document.getElementById('vidBoard').addEventListener('touchmove',function(){V.holdScroll=true},{passive:true});
+/* 讀者一觸碰/捲動舞台（非控制鈕）就暫停自動推進，畫面不再自己跳 */
+var vidStageEl=document.getElementById('vidStage');
+vidStageEl.addEventListener('pointerdown',function(e){
+ if(e.target.closest('#vidAsk,#vidGate,button'))return;userPause()});
+vidStageEl.addEventListener('wheel',function(){V.holdScroll=true;userPause()},{passive:true});
+vidStageEl.addEventListener('touchmove',function(){V.holdScroll=true;userPause()},{passive:true});
 function openVideo(video,lockOverride,unlockOverride){
  closeVideo();
  V.video=video;V.steps=buildVideoSteps(video);V.asks=V.steps.asks||[];V.i=0;V.elapsed=0;V.playing=false;
  V.unlockFn=unlockOverride||video.unlock||null;
  document.getElementById('vidTitle').textContent=video.title;
  V.holdScroll=false;
- var lvl=/評量|自我|檢核|挑戰/.test(video.title)?'light':(/隨堂|練習|表格列/.test(video.title)?'half':'full');
- V.hints=lvl==='full'?[true,true,true]:(lvl==='half'?[true,true,false]:[false,true,false]);
- document.getElementById('vidLevel').textContent=(lvl==='full'?'鷹架：全示範（圖解全開）':(lvl==='half'?'鷹架：半示範（先看標記，關鍵自己想）':'鷹架：只給路線圖，提示逐層打開'))
-  +'・❓ 迷思提問 '+V.asks.length+' 題（播到會停下來問）';
+ V.hints=[false,false,false];
+ document.getElementById('vidLevel').textContent='❓ 提問 '+V.asks.length+' 題';
+ closeMore();
  applyHints();syncAskToggle();
  var ch=document.getElementById('vidChapters');ch.innerHTML='';
  V.steps.forEach(function(st,j){var b=document.createElement('button');b.type='button';
-  b.textContent=st.ask?'❓ 迷思':st.kind;
-  b.title=st.ask?('迷思問題：'+st.ask.type+'——'+dispText(st.ask.q)):dispText(st.say);
+  b.textContent=st.ask?'❓ 提問':st.kind;
+  b.title=st.ask?(st.ask.type+'——'+dispText(st.ask.q)):dispText(st.say);
   if(st.mis)b.className='mis';if(st.ask)b.className='ask';
   b.onclick=function(){jumpTo(j,true)};ch.appendChild(b)});
  /* 進度條上的提問標記（？），可點跳到該提問 */
@@ -3015,8 +3255,8 @@ function openVideo(video,lockOverride,unlockOverride){
  V.steps.forEach(function(st,j){if(!st.ask)return;
   var mk=document.createElement('button');mk.type='button';mk.className='seek-mark';
   mk.textContent='？';mk.dataset.i=j;
-  mk.title='迷思問題：'+st.ask.type;
-  mk.setAttribute('aria-label','跳到迷思問題：'+st.ask.type);
+  mk.title='提問・'+st.ask.type;
+  mk.setAttribute('aria-label','跳到提問：'+st.ask.type);
   mk.style.left=(V.steps.length>1?(j/(V.steps.length-1)*100):0)+'%';
   mk.onclick=function(){jumpTo(j,true)};
   wrap.appendChild(mk)});
@@ -3027,10 +3267,10 @@ function openVideo(video,lockOverride,unlockOverride){
  var seek=document.getElementById('vidSeek');
  seek.max=(V.steps.length-1)*100;seek.value=0;
  document.getElementById('vidNote').textContent=synth
-  ?'旁白使用裝置的中文語音；沒有聲音時可看字幕與動畫，或按「旁白」切換靜音。'
-  :'此裝置沒有語音功能，請看字幕與動畫跟著步驟學。';
+  ?'沒聲音時看字幕。'
+  :'此裝置無語音，看字幕。';
  document.getElementById('vidGateQ').innerHTML=V.steps[0]?V.steps[0].eq:'';
- vidModal.classList.add('open');renderStep();
+ lockPage();vidModal.classList.add('open');renderStep();
  var locked=lockOverride?lockOverride():(video.locked?video.locked():false);
  document.getElementById('vidGate').className=locked?'on':'';
  vidPanel.classList.toggle('gated-vid',!!locked);
@@ -3045,7 +3285,9 @@ document.getElementById('vidPlay').onclick=function(){
  if(askWaiting()){V.playing=true;updatePlayBtn();startStep();return}
  if(V.playing)pauseVideo();
  else if(V.i>=V.steps.length-1){resetAsks();V.i=0;V.elapsed=0;renderStep();playVideo()}
- else{V.playing=true;updatePlayBtn();startStep()}};
+ else{hideToast();var b=document.getElementById('vidBoard');
+  V.holdScroll=!(b.scrollHeight-b.scrollTop-b.clientHeight<70);
+  V.playing=true;updatePlayBtn();startStep()}};
 document.getElementById('vidPrev').onclick=function(){jumpTo(V.i-1,true)};
 document.getElementById('vidNext').onclick=function(){
  var a=curAsk();
@@ -3056,7 +3298,7 @@ document.getElementById('vidReplay').onclick=function(){
  resetAsks();V.i=0;V.elapsed=0;renderStep();playVideo()};
 /* 教師模式：互動提問開／關（關閉＝純播放投影講解） */
 function syncAskToggle(){
- var label='❓ 互動提問：'+(askOnGlobal()?'開':'關');
+ var label='❓ 提問：'+(askOnGlobal()?'開':'關');
  document.getElementById('vidAskToggle').textContent=label;
  document.getElementById('vidAskToggle').classList.toggle('on',askOnGlobal());
  var hb=document.getElementById('askModeBtn');if(hb)hb.textContent=label;
@@ -3070,17 +3312,16 @@ document.getElementById('vidAskToggle').onclick=toggleAsk;
 document.getElementById('askModeBtn').onclick=toggleAsk;
 syncAskToggle();
 var seekEl=document.getElementById('vidSeek');
-seekEl.addEventListener('pointerdown',function(){V.dragging=true});
+seekEl.addEventListener('pointerdown',function(){V.dragging=true;if(V.playing&&!askWaiting())pauseVideo()});
 seekEl.addEventListener('pointerup',function(){V.dragging=false});
 seekEl.addEventListener('input',function(){jumpTo(Math.round(+seekEl.value/100),true)});
-(function(){var wrap=document.getElementById('vidSpeeds');
- [0.75,1,1.25,1.5].forEach(function(r){var b=document.createElement('button');b.type='button';
-  b.textContent=r+'×';if(r===1)b.className='on';
-  b.onclick=function(){V.rate=r;
-   wrap.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
-   b.classList.add('on');V.elapsed=0;updateTime();
-   if(V.playing)startStep()};
-  wrap.appendChild(b)})})();
+(function(){var wrap=document.getElementById('vidSpeeds'),rates=[0.75,1,1.25,1.5],ri=1;
+ var b=document.createElement('button');b.type='button';b.title='倍速（點一下切換）';
+ b.setAttribute('aria-label','播放倍速，點一下切換');
+ function label(){b.textContent=rates[ri]+'×'}label();
+ b.onclick=function(){ri=(ri+1)%rates.length;V.rate=rates[ri];label();
+  V.elapsed=0;updateTime();if(V.playing)startStep()};
+ wrap.appendChild(b)})();
 document.getElementById('vidMute').onclick=function(){V.muted=!V.muted;
  this.textContent=V.muted?'🔇 靜音':'🔊 旁白';this.classList.toggle('on',V.muted);
  V.elapsed=0;if(V.playing)startStep();else stopSpeech()};
@@ -3089,13 +3330,19 @@ document.getElementById('vidSubBtn').onclick=function(){V.sub=!V.sub;
 document.getElementById('vidFs').onclick=function(){
  if(document.fullscreenElement)document.exitFullscreen();
  else if(vidPanel.requestFullscreen)vidPanel.requestFullscreen()};
+function closeMore(){var m=document.getElementById('vidMore');if(m)m.classList.remove('open');
+ var b=document.getElementById('vidMoreBtn');if(b)b.setAttribute('aria-expanded','false')}
+document.getElementById('vidMoreBtn').onclick=function(){
+ var open=document.getElementById('vidMore').classList.toggle('open');
+ this.setAttribute('aria-expanded',open?'true':'false')};
 /* 翻頁／切題時停止上一支影片，避免語音重疊 */
 document.addEventListener('click',function(e){
  if(e.target.closest('#prevBtn,#nextBtn,#tocList button,[data-goto],#modeBtn'))closeVideo()},true);
 document.addEventListener('keydown',function(e){
  if(!vidModal.classList.contains('open'))return;
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(e.key==='Escape'){e.stopPropagation();closeVideo()}
+ if(e.key==='Escape'){e.stopPropagation();
+  if(document.getElementById('vidMore').classList.contains('open'))closeMore();else closeVideo()}
  else if(e.key===' '&&!(e.target.closest&&e.target.closest('.ask-card,button'))){
   e.preventDefault();e.stopPropagation();
   document.getElementById('vidPlay').click()}
