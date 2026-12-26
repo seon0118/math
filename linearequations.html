@@ -116,12 +116,12 @@ small.note{color:#777}
 <div id="bar"><span class="ttl">3-2 一元一次方程式</span>
 <button id="tocBtn">☰ 目錄</button>
 <button id="modeBtn">學生模式</button>
-<button id="askModeBtn" title="教師模式：切換影片與步驟播放器的互動提問">❓ 互動提問：開</button>
+<button id="askModeBtn" title="互動提問開關">❓ 提問：開</button>
 <button id="fontBtn">A＋ 放大</button>
 <button id="bmBtn">☆ 書籤</button>
-<button id="fsBtn">⛶ 投影全螢幕</button></div>
+<button id="fsBtn">⛶ 全螢幕</button></div>
 <div id="prog"><i id="progFill"></i></div>
-<div id="toc"><div class="panel"><h2 style="margin:4px 0">目錄（課本 p.187–202）</h2><div id="tocList"></div>
+<div id="toc"><div class="panel"><h2 style="margin:4px 0">目錄</h2><div id="tocList"></div>
 <button onclick="document.getElementById('toc').classList.remove('open')">關閉</button></div></div>
 <main id="book"></main>
 <div id="nav"><button id="prevBtn">◀ 上一頁</button><span class="where" id="where"></span><button id="nextBtn" class="primary">下一頁 ▶</button></div>
@@ -138,6 +138,76 @@ function balanceSVG(l,r,tilt){return '<svg class="balance" viewBox="0 0 460 120"
 +'<path d="M230 52 L196 112 L264 112 Z" fill="#7cc7ec" stroke="#29a7df" stroke-width="3"/><circle cx="230" cy="62" r="7" fill="#fff" stroke="#29a7df" stroke-width="3"/></svg>'
 +'<div style="display:flex;justify-content:space-between;width:min(460px,92vw)"><span>'+l+'</span><span>'+r+'</span></div>'}
 var WTX='<span class="wt"><i>x</i></span>',WT2='<span class="wt g">2g</span>',WT5='<span class="wt g">5g</span>',GHOST='<span class="wt g ghost">5g</span>';
+
+/* ===== 短前綴：標題／旁白／字幕／標籤只留短詞，不重複鋪陳 ===== */
+function stripTags(t){return String(t||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}
+function escAttr(t){return String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function shortTitle(t){
+ t=stripTags(t);
+ t=t.replace(/^🎬\s*逐題小動畫：/,'').replace(/^▶\s*一步一步看：/,'')
+    .replace(/^課本\s*p\.\d+\s*・\s*/,'').replace(/^逐題小動畫：/,'');
+ var m;
+ if(m=t.match(/^類似題（(易|中)/))return '類似題・'+m[1];
+ if(/^類似題/.test(t))return '類似題';
+ if(/^迷思快速檢查/.test(t))return '迷思檢查';
+ if(m=t.match(/^例\s*(\d+)(?:（(\d)）)?/))return '例 '+m[1]+(m[2]?' '+'⑴⑵⑶'[+m[2]-1]:'');
+ if(m=t.match(/^評量\s*(\d+)\s*([⑴⑵⑶⑷⑸⑹])?/))return '評量 '+m[1]+(m[2]||'');
+ if(m=t.match(/^檢核\s*([❶❷❸❹❺❻])/))return '檢核 '+m[1];
+ if(m=t.match(/^表格列\s*(\d+)/))return '列式 '+m[1];
+ if(/^隨堂/.test(t)){var c=t.match(/([⑴⑵⑶])/);return '隨堂'+(c?' '+c[1]:'')}
+ if(/^代入找解/.test(t))return '代入找解';
+ if(/^去括號/.test(t))return '去括號';
+ if(/^去分母/.test(t))return '去分母';
+ t=t.split('：')[0].split('—')[0].trim();
+ t=t.replace(/一元一次方程式/g,'方程式').replace(/等量(加法|減法|乘法|除法)公理/g,'等量$1')
+    .replace(/公理/g,'').replace(/^判斷方程式$/,'判斷').replace(/^情境變成方程式$/,'列式');
+ if(t.length>9)t=t.slice(0,9);
+ return t}
+function shortSay(s){
+ s=String(s||'');
+ s=s.replace(/⚠\s*迷思：/g,'⚠ ')
+    .replace(/等號兩邊同時加上/g,'兩邊同加').replace(/等號兩邊同時減去/g,'兩邊同減')
+    .replace(/等號兩邊同時乘以/g,'兩邊同乘').replace(/等號兩邊同時除以/g,'兩邊同除')
+    .replace(/等號兩邊同時加/g,'兩邊同加').replace(/等號兩邊同時減/g,'兩邊同減')
+    .replace(/等號兩邊同時乘/g,'兩邊同乘').replace(/等號兩邊同時除/g,'兩邊同除')
+    .replace(/兩邊同時加上/g,'兩邊同加').replace(/兩邊同時減去/g,'兩邊同減')
+    .replace(/兩邊同時乘以/g,'兩邊同乘').replace(/兩邊同時除以/g,'兩邊同除')
+    .replace(/兩邊同加上/g,'兩邊同加').replace(/兩邊同減去/g,'兩邊同減')
+    .replace(/兩邊同乘以/g,'兩邊同乘').replace(/兩邊同除以/g,'兩邊同除')
+    .replace(/移到左邊變/g,'移左變').replace(/移到右邊變/g,'移右變')
+    .replace(/跨過等號/g,'跨等號')
+    .replace(/^先寫完整：/,'').replace(/^逐項化簡：/,'').replace(/^先看清楚：/,'')
+    .replace(/^注意：/,'').replace(/^接下來，?我們?/,'').replace(/^我們來看，?/,'')
+    .replace(/^這一題要我們/,'').replace(/^先想一想，/,'');
+ return s}
+function shortFb(s){return shortSay(s).replace(/^答對了！/,'').replace(/答對了！/g,'')}
+function shortAskQ(q){
+ q=String(q||'');
+ q=q.replace(/^有同學一看到題目就憑感覺選答案。你先判斷：/,'')
+    .replace(/<b>哪一個選項正確？<\/b>/,'<b>哪個正確？</b>')
+    .replace(/^有同學列式時把文字順序寫反，還把未知數隨便放。列式時應該怎麼做？/,'列式怎麼做？')
+    .replace(/^有同學一看到題目就直接開始算，沒有先分已知和未知。第一步應該先做什麼？/,'第一步做什麼？')
+    .replace(/^有同學做完就交卷，沒有檢查。最後應該檢查什麼？/,'最後檢查什麼？')
+    .replace(/^有同學把等號兩邊同除以 0，說這樣可以消掉。這樣對嗎？/,'兩邊同除以 0，對嗎？')
+    .replace(/，有同學把答案代回/,'，代回')
+    .replace(/驗算，說「正確」。這樣驗算對嗎？/,'驗算，對嗎？')
+    .replace(/，旁邊的人說「寫反了，未知數要放左邊」。這樣對嗎？/,'。未知數一定要放左邊嗎？')
+    .replace(/^有同學這樣想：「/,'「').replace(/^有同學說：?「/,'「')
+    .replace(/^有同學兩邊同乘/,'兩邊同乘')
+    .replace(/時，把常數項/,'，常數項').replace(/直接抄下來沒有乘。它應該變成多少？/,'沒乘，變多少？')
+    .replace(/^有同學去括號，把 /,'去括號：')
+    .replace(/^有同學只在等號左邊/,'只在左邊').replace(/這樣等號還成立嗎？/,'等號成立嗎？')
+    .replace(/^有同學一看到 /,'').replace(/^有同學選了/,'')
+    .replace(/^有同學列出 /,'').replace(/^有同學解 /,'')
+    .replace(/^有同學看到 /,'').replace(/^有同學把 /,'')
+    .replace(/^有同學代入/,'代入').replace(/^有同學說 /,'')
+    .replace(/^有同學/,'')
+    .replace(/。這樣對嗎？/g,'，對嗎？').replace(/這樣對嗎？/g,'對嗎？')
+    .replace(/應該寫成什麼？/g,'寫成什麼？').replace(/應該是多少？/g,'是多少？')
+    .replace(/第一步應該先做什麼？/g,'第一步做什麼？').replace(/正確應該是？/g,'正確是？')
+    .replace(/就想([^。]+)。第一步做什麼？/,'先$1，對嗎？第一步做什麼？');
+ return q}
+
 var ANIM={
  'bal-add':function(){return balanceSVG(WTX+WTX+WT5+WT5,WT2+WT2+WT5+WT5,0)},
  'bal-sub':function(){return balanceSVG(WTX+WTX+GHOST,WT2+WT2+GHOST,0)},
@@ -274,7 +344,7 @@ function colorizeSubst(html,info){
   frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
   node.parentNode.replaceChild(frag,node)});
  return d.innerHTML}
-var ROUTE=['看懂題目','去分母','去括號','移項變號','合併・係數化 1','驗算'];
+var ROUTE=['看題','去分母','去括號','移項','合併','驗算'];
 function stageIdx(st){
  if(st.routeIdx!=null)return st.routeIdx;
  var t=plainText(st.eq)+' '+plainText(st.say),a=st.anim||'';
@@ -289,11 +359,11 @@ function stageIdx(st){
  return 4}
 function stageLabel(st,label){
  var a=st.anim||'',t=plainText(st.say);
- if(label==='第 1 步'&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(a)>=0)return '看懂題目';
- if(a==='bal-add'||/同時加|同加上/.test(t))return '等量公理・同加';
- if(a==='bal-sub'||/同時減|同減去/.test(t))return '等量公理・同減';
- if(a==='bal-mul')return '等量公理・同乘';
- if(a==='bal-div')return '等量公理・同除';
+ if(label==='第 1 步'&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(a)>=0)return '看題';
+ if(a==='bal-add'||/同加/.test(t))return '同加';
+ if(a==='bal-sub'||/同減/.test(t))return '同減';
+ if(a==='bal-mul')return '同乘';
+ if(a==='bal-div')return '同除';
  return ROUTE[stageIdx(st)]}
 function routeHTML(idx){
  return '<div class="route" aria-label="解題路線圖">'+ROUTE.map(function(r,j){
@@ -301,23 +371,23 @@ function routeHTML(idx){
 function structHTML(st,info){
  var t=plainText(st.eq),chips=[];
  if(st.kind==='原題'||st.kind==='題目'){
-  chips.push('<span class="st-chip st-num">圈出已知數</span>');
-  if(/[a-z]/.test(t))chips.push('<span class="st-chip st-x">藍框：未知數</span>');
-  chips.push('<span class="st-chip st-eq">目標：列式或求未知數</span>')}
+  chips.push('<span class="st-chip st-num">已知數</span>');
+  if(/[a-z]/.test(t))chips.push('<span class="st-chip st-x">未知數</span>');
+  chips.push('<span class="st-chip st-eq">求未知數</span>')}
  else{
-  if(/[a-z]/.test(t))chips.push('<span class="st-chip st-x">藍框：含未知數的項</span>');
+  if(/[a-z]/.test(t))chips.push('<span class="st-chip st-x">未知項</span>');
   var fd=document.createElement('div');fd.innerHTML=st.eq;var fr=fd.querySelector('.frac'),coefDone=false;
   if(fr&&fr.children.length>=2){var after=fr.nextSibling;
    if(after&&((after.nodeType===1&&after.tagName==='I')||(after.nodeType===3&&/^\s*[a-z]/.test(after.nodeValue)))){
     chips.push('<span class="st-chip st-x">係數 '+plainText(fr.children[1].innerHTML)+'分之'+plainText(fr.children[0].innerHTML)+'</span>');coefDone=true}}
   if(!coefDone&&String(st.eq).indexOf('frac')<0){var coef=t.match(/(\d+)\s*([a-z])/);
    if(coef)chips.push('<span class="st-chip st-x">係數 '+coef[1]+'：'+coef[1]+' 個 '+coef[2]+'</span>')}
-  if(/\d/.test(t))chips.push('<span class="st-chip st-num">橘框：常數／已知數</span>');
-  if(String(st.eq).indexOf('frac')>=0||/\//.test(t))chips.push('<span class="st-chip st-frac">分母：分子整包處理</span>');
-  if(/[（(［\[]/.test(t))chips.push('<span class="st-chip st-paren">括號：裡面每一項都要顧到</span>');
-  if(t.indexOf('＝')>=0||t.indexOf('=')>=0)chips.push('<span class="st-chip st-eq">等號：兩邊一樣大</span>');
-  if(st.chip)chips.push('<span class="st-chip st-change">粉紅：這一步變動 '+escHtml(plainText(st.chip))+'</span>')}
- if(info)chips.push('<span class="st-chip subst-c'+info.color+'" style="border:2px solid">圓框：代入的 '+escHtml(info.value)+'</span>');
+  if(/\d/.test(t))chips.push('<span class="st-chip st-num">常數</span>');
+  if(String(st.eq).indexOf('frac')>=0||/\//.test(t))chips.push('<span class="st-chip st-frac">分子整包</span>');
+  if(/[（(［\[]/.test(t))chips.push('<span class="st-chip st-paren">每一項</span>');
+  if(t.indexOf('＝')>=0||t.indexOf('=')>=0)chips.push('<span class="st-chip st-eq">兩邊相等</span>');
+  if(st.chip)chips.push('<span class="st-chip st-change">變動 '+escHtml(plainText(st.chip))+'</span>')}
+ if(info)chips.push('<span class="st-chip subst-c'+info.color+'" style="border:2px solid">代入 '+escHtml(info.value)+'</span>');
  return chips.length?'<div class="struct">'+chips.join('')+'</div>':''}
 function numberLineHTML(info){
  var v=info?parseFloat(String(info.value).replace('−','-')):NaN;
@@ -347,7 +417,7 @@ function misContrastHTML(st){
  var p=misPair(st),wrong=p.wrong,right=p.right;
  return '<div class="contrast"><div class="wrong"><span class="mark">✗</span>'+escHtml(wrong)+'</div>'
   +'<div class="right"><span class="mark">✓</span>'+escHtml(right)+'</div></div>'
-  +'<div class="cap">左右對照：差別就在這裡，看清楚再往下。</div>'}
+  }
 function diagramHTML(st,info){
  var a=st.anim||'',t=plainText(st.eq),say=plainText(st.say),inner='',cap='';
  if(st.mis||say.indexOf('⚠')>=0){inner=misContrastHTML(st)}
@@ -355,22 +425,22 @@ function diagramHTML(st,info){
   var bsides=splitTerms(st.eq),bl=bsides[0]?plainText(sidesHTML([bsides[0]])):'',br=bsides[1]?plainText(sidesHTML([bsides[1]])):'右邊沒動';
   var tilt=/只左邊|只在左邊|傾斜/.test(t+' '+say)?-7:0;
   inner=balanceSVG('<span class="termbox">'+escHtml(bl)+'</span>','<span class="termbox'+(tilt?' changed':'')+'">'+escHtml(br)+'</span>',tilt);
-  cap=tilt?'天平圖：只改一邊，天平傾斜，等號不成立。':'天平圖：兩邊做相同的事，天平保持平衡，等號才成立。'}
+  cap=tilt?'只改一邊，天平傾斜。':'兩邊同做，天平平衡。'}
  else if(a==='fly'){
   var parts=plainText(st.chip||'這一項 → 變號後').split('→');
   inner='<div class="flydiag"><span class="termbox">'+escHtml((parts[0]||'').trim())+'</span>'
    +'<span class="flymid"><svg width="120" height="38" viewBox="0 0 120 38"><path d="M8 34 Q60 -8 108 30" fill="none" stroke="#d81b8c" stroke-width="3.4" stroke-dasharray="6 4"/><path d="M98 20 L112 33 L96 34 Z" fill="#d81b8c"/></svg><span class="eqsign">＝</span></span>'
    +'<span class="termbox changed">'+escHtml((parts[1]||'變號後').trim())+'</span></div>';
-  cap='弧線圖：粉紅色這一項跨過等號，符號翻面（＋↔−）；沒跨等號的項不變號。'}
+  cap='跨等號，符號翻面。'}
  else if(a==='expand'){
   var m=t.match(/(\d+)\s*[（(]([^）)]+)[）)]/);
   if(m){var n=Math.min(+m[1],4),terms=m[2].match(/[＋+\-−]?[^＋+\-−]+/g)||[m[2]],rows='';
    for(var r=0;r<n;r++)rows+='<div class="barrow">'+terms.map(function(tm){
      return '<span class="seg '+(/[a-z]/.test(tm)?'sx':'sn')+'">'+escHtml(tm.trim())+'</span>'}).join('')+'</div>';
    inner='<div class="bars">'+rows+'</div>';
-   cap='長條圖：'+m[1]+' 組「'+m[2]+'」，括號外的 '+m[1]+' 要乘到每一項，一項都不能漏。'}
+   cap=m[1]+' 組，乘到每一項。'}
   else{inner='<div class="bars"><div class="barrow"><span class="seg sx">第一項</span><span class="seg sn">第二項</span></div></div>';
-   cap='長條圖：括號外的數（或負號）要乘到括號裡的每一項。'}}
+   cap='乘到每一項。'}}
  else if(a==='denom'){
   var mult=plainText(st.chip||''),dsides=splitTerms(st.eq),dhtml=[];
   dsides.forEach(function(side,si){if(si)dhtml.push('<span class="eqsign">＝</span>');
@@ -382,46 +452,46 @@ function diagramHTML(st,info){
     var isConst=!/[a-z]/.test(plainText(tm.html));
     dhtml.push('<span class="dterm'+(isConst?' const':'')+'">'+(mult?'<span class="mul">×'+escHtml(mult)+'</span>':'')+(tm.sign?tm.sign+' ':'')+termHtml+'</span>')})});
   inner='<div class="denomterms">'+dhtml.join('')+'</div>';
-  cap='分數條圖：每一項都同乘 '+(mult||'最小公倍數')+'，橘色常數項也不能漏；分子是整包一起乘。'}
+  cap='每一項同乘 '+(mult||'最小公倍數')+'，常數不漏。'}
  else if(a==='check'||/代入|驗算|代回/.test(t+' '+say)){
   var unequal=/不等於|不是解|不相等|排除/.test(say);
-  inner=numberLineHTML(info)+'<div><span class="sidebox">左邊<small>代入後算出</small></span><span class="eqsign">'+(unequal?'≠':'＝')+'</span><span class="sidebox">右邊<small>原來的數</small></span> '+(unequal?'<span style="color:#c62828;font-size:1.4em;font-weight:900">✗</span>':'<span class="green" style="font-size:1.4em">✓</span>')+'</div>';
-  cap=unequal?('數線圖：把'+(info?info.colorName+'圓框的 '+info.value:'這個數')+' 代進去，左右兩邊不相等，所以它不是解，再試別的數。')
-   :(info?('數線圖：把'+info.colorName+'圓框的 '+info.value+' 代進去，左右兩邊相等，才是解。'):'數線圖：代入後左右兩邊相等，才是方程式的解；驗算要代回原式。')}
+  inner=numberLineHTML(info)+'<div><span class="sidebox">左邊</span><span class="eqsign">'+(unequal?'≠':'＝')+'</span><span class="sidebox">右邊</span> '+(unequal?'<span style="color:#c62828;font-size:1.4em;font-weight:900">✗</span>':'<span class="green" style="font-size:1.4em">✓</span>')+'</div>';
+  cap=unequal?('代入 '+(info?info.value:'')+'，兩邊不等，不是解。')
+   :(info?('代入 '+info.value+'，兩邊相等，是解。'):'代回原式，兩邊相等才是解。')}
  else if(a==='map'||a==='milk'){
   var msides=splitTerms(st.eq),mhtml=[];
   msides.forEach(function(side,si){if(si)mhtml.push('<span class="eqsign">＝</span>');
    side.forEach(function(tm){var isX=/[a-z]/.test(plainText(tm.html));
     mhtml.push('<span class="dterm" style="border-color:'+(isX?'#4db3e8':'#f2a541')+';color:'+(isX?'#065a80':'#b25e00')+'"><span class="mul" style="background:'+(isX?'#29a7df':'#e65100')+'">'+(isX?'未知':'已知')+'</span>'+(tm.sign?tm.sign+' ':'')+tm.html+'</span>')})});
   inner='<div class="denomterms">'+mhtml.join('')+'</div>';
-  cap='對應圖：文字逐段對應到算式——已知數用橘色、未知數用藍框，顏色相同的是同一件事。'}
+  cap='橘＝已知，藍＝未知。'}
  else{
   var sides=t.split('＝');
-  if(sides.length>=2){inner='<div><span class="sidebox">'+escHtml(sides[0].trim())+'<small>等號左邊</small></span><span class="eqsign">＝</span><span class="sidebox">'+escHtml(sides.slice(1).join('＝').trim())+'<small>等號右邊</small></span></div>';
-   cap=stageIdx(st)===4?'靠攏圖：含未知數的項靠一邊、常數靠另一邊，再合併化簡。':'結構圖：先分清等號左右兩邊，再看這一步變動哪裡。'}
-  else{inner='<div><span class="sidebox">'+escHtml(t)+'</span></div>';cap='先看懂這一行的結構，再往下一步。'}}
+  if(sides.length>=2){inner='<div><span class="sidebox">'+escHtml(sides[0].trim())+'</span><span class="eqsign">＝</span><span class="sidebox">'+escHtml(sides.slice(1).join('＝').trim())+'</span></div>';
+   cap=stageIdx(st)===4?'未知項一邊，常數一邊。':''}
+  else{inner='<div><span class="sidebox">'+escHtml(t)+'</span></div>';cap=''}}
  return '<div class="diag">'+inner+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>'}
 function askCorrectHtml(ask){
  if(ask.fill)return '<i>'+ask.fill.v+'</i> ＝ '+ask.fill.ansHtml;
  var o=ask.opts.filter(function(x){return x.ok})[0];return o?o.html:''}
 function askStatusHtml(ask){
  var s=ask._state;
- if(s&&s.done&&s.skipped)return '⏭ 教師跳過提問。正確做法：<b>'+askCorrectHtml(ask)+'</b>';
- if(s&&s.done&&s.revealed)return '💡 已公布正確做法：<b>'+askCorrectHtml(ask)+'</b>（避開迷思：'+escHtml(ask.type)+'）';
- if(s&&s.done)return '✓ 你答對了：<b>'+askCorrectHtml(ask)+'</b>（避開迷思：'+escHtml(ask.type)+'）';
- return '⏸ 先回答下面的迷思問題，答完再繼續往下看。'}
+ if(s&&s.done&&s.skipped)return '⏭ 正確：<b>'+askCorrectHtml(ask)+'</b>';
+ if(s&&s.done&&s.revealed)return '💡 正確：<b>'+askCorrectHtml(ask)+'</b>';
+ if(s&&s.done)return '✓ <b>'+askCorrectHtml(ask)+'</b>';
+ return '⏸ 先答這題。'}
 function rowHTML(st,j,now,info,label,extraCls){
  if(st.ask){
   return '<div class="brow askrow'+(now?' now':' done')+'">'
-   +'<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-   +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(st.ask.type):'容易錯的地方')+'</span>'
+   +'<div class="brow-head"><span class="bkind">❓</span>'
+   +(document.body.classList.contains('teacher')?'<span class="misbadge">⚠ '+escHtml(st.ask.type)+'</span>':'')
    +'<span class="bstage">'+ROUTE[stageIdx(st)]+'</span></div>'
    +'<div class="beq ask-q">'+st.ask.q+'</div>'
    +'<div class="ask-status">'+askStatusHtml(st.ask)+'</div></div>'}
  var mis=st.mis||plainText(st.say).indexOf('⚠')>=0;
  return '<div class="brow'+(now?' now':' done')+(mis?' misrow':'')+(extraCls?' '+extraCls:'')+'">'
   +'<div class="brow-head"><span class="bkind">'+escHtml(label)+'</span>'
-  +(mis?'<span class="misbadge">⚠ 迷思提醒</span>':'')
+  +(mis?'<span class="misbadge">⚠ 迷思</span>':'')
   +'<span class="bstage">'+stageLabel(st,label)+'</span></div>'
   +'<div class="beq eq">'+((extraCls&&extraCls.indexOf('qrow')>=0)?colorizeSubst(st.eq,info):eqAligned(colorizeSubst(st.eq,info)))+'</div>'
   +structHTML(st,info)+diagramHTML(st,info)+'</div>'}
@@ -463,10 +533,7 @@ function expandSteps(steps){
  steps.forEach(function(st,idx){
   var prev=steps[idx-1],say=plainText(st.say),eqT=plainText(st.eq);
   st=Object.assign({},st);
-  st.say=String(st.say).replace(/兩邊同加上/g,'等號兩邊同時加上').replace(/兩邊同減去/g,'等號兩邊同時減去')
-   .replace(/兩邊同乘以/g,'等號兩邊同時乘以').replace(/兩邊同除以/g,'等號兩邊同時除以')
-   .replace(/兩邊同乘/g,'等號兩邊同時乘').replace(/兩邊同除/g,'等號兩邊同時除')
-   .replace(/兩邊同加/g,'等號兩邊同時加').replace(/兩邊同減/g,'等號兩邊同時減');
+  st.say=shortSay(st.say);
   if(prev){
    var prevT=plainText(prev.eq);
    /* 去分母／同乘：逐項展開，每一項標 ×N */
@@ -475,41 +542,45 @@ function expandSteps(steps){
     var exp=sides.map(function(side){return side.map(function(tm){
       var isConst=!/[a-z]/.test(plainText(tm.html));if(isConst)hasConst=true;
       return (tm.sign?' '+tm.sign+' ':'')+'<span class="op-wrap'+(isConst?' const':'')+'" style="animation-delay:'+((termNo++)*0.45)+'s"><span class="op-lab">×'+N+'</span>'+N+'×'+tm.html+'</span>'}).join('')}).join(' ＝ ');
-    out.push({eq:exp,anim:'denom',chip:st.chip,
-     say:'先寫完整：等號兩邊同時乘 '+N+'，逐項看——每一項都要乘 '+N+(hasConst?'，橘色常數項也不能漏':'')+'。下一步才逐項化簡。'})}
+    out.push({eq:exp,anim:'denom',chip:st.chip,inserted:true,
+     say:'兩邊同乘 '+N+'，每一項都乘'+(hasConst?'，常數不漏':'')+'。'})}
    /* 移項：先寫兩邊同時加減的完整行 */
    else if(st.anim==='fly'&&st.chip&&plainText(st.chip).indexOf('→')>=0&&!/×|÷/.test(plainText(st.chip))&&prevT.indexOf('＝')>=0){
     var B=String(st.chip).split('→')[1].trim(),sides2=splitTerms(prev.eq);
     if(sides2.length===2&&B){
      var add='<span class="op-add">'+(/^[＋−]/.test(plainText(B))?'':'＋ ')+B+'</span>';
-     var opWord=/^−/.test(plainText(B))?'減去 '+plainText(B).slice(1):'加上 '+plainText(B).replace(/^＋/,'');
-     out.push({eq:sidesHTML([sides2[0]])+' '+add+' ＝ '+sidesHTML([sides2[1]])+' '+add,anim:/^−/.test(plainText(B))?'bal-sub':'bal-add',
-      say:'先寫完整：等號兩邊同時'+opWord+'，兩邊新加的部分用同色框起來。下一步化簡，看起來就像移項變號。'})}}
+     var opWord=/^−/.test(plainText(B))?'減 '+plainText(B).slice(1):'加 '+plainText(B).replace(/^＋/,'');
+     out.push({eq:sidesHTML([sides2[0]])+' '+add+' ＝ '+sidesHTML([sides2[1]])+' '+add,inserted:true,anim:/^−/.test(plainText(B))?'bal-sub':'bal-add',
+      say:'兩邊同'+opWord+'。'})}}
    /* 係數化 1／同除：每一邊都除，寫完整 */
    else{
     var pm=prevT.match(/^(−?-?\d+)\s*([a-z])\s*＝\s*(.+)$/),cm=eqT.match(/^([a-z])\s*＝/);
     var negm=prevT.match(/^−\s*([a-z])\s*＝\s*(.+)$/);
     if(cm&&pm&&pm[2]===cm[1]&&+pm[1].replace('−','-')!==1){
      var coef=pm[1],rhsHtml=splitTerms(prev.eq)[1].map(function(tm){return (tm.sign?' '+tm.sign+' ':'')+tm.html}).join('');
-     out.push({eq:'<span class="op-wrap"><span class="op-lab">÷'+coef+'</span>（'+coef+'<i>'+cm[1]+'</i>）÷（'+coef+'）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷'+coef+'</span>（'+rhsHtml+'）÷（'+coef+'）</span>',
-      anim:'bal-div',say:'先寫完整：等號兩邊同時除以 '+coef+'，左邊、右邊每一邊都要除'+(/^−/.test(coef)?'，除以負數符號要變':'')+'。下一步才化簡。'})}
+     out.push({inserted:true,eq:'<span class="op-wrap"><span class="op-lab">÷'+coef+'</span>（'+coef+'<i>'+cm[1]+'</i>）÷（'+coef+'）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷'+coef+'</span>（'+rhsHtml+'）÷（'+coef+'）</span>',
+      anim:'bal-div',say:'兩邊同除 '+coef+'。'})}
     else if(cm&&negm&&negm[1]===cm[1]){
      var rhs2=splitTerms(prev.eq)[1].map(function(tm){return (tm.sign?' '+tm.sign+' ':'')+tm.html}).join('');
-     out.push({eq:'<span class="op-wrap"><span class="op-lab">÷（−1）</span>（−<i>'+cm[1]+'</i>）÷（−1）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷（−1）</span>（'+rhs2+'）÷（−1）</span>',
-      anim:'bal-div',say:'先寫完整：等號兩邊同時除以 −1，兩邊符號都翻面。下一步才化簡。'})}}}
+     out.push({inserted:true,eq:'<span class="op-wrap"><span class="op-lab">÷（−1）</span>（−<i>'+cm[1]+'</i>）÷（−1）</span> ＝ <span class="op-wrap const"><span class="op-lab">÷（−1）</span>（'+rhs2+'）÷（−1）</span>',
+      anim:'bal-div',say:'兩邊同除 −1，符號翻面。'})}}}
   out.push(st)});
  return out}
 function renderCumulative(boardEl,routeEl,steps,i,infos,labels,extraClsFn,skipFn){
- if(routeEl)routeEl.innerHTML=routeHTML((labels&&labels[i]==='第 1 步'&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(steps[i].anim||'')>=0)?0:stageIdx(steps[i]));
+ if(routeEl)routeEl.innerHTML=routeHTML((i===0&&['bal','bal-add','bal-sub','bal-mul','bal-div','map','milk','pop','denom'].indexOf(steps[i].anim||'')>=0)?0:stageIdx(steps[i]));
  var html='';
  for(var j=0;j<=i;j++){if(skipFn&&skipFn(steps[j],j))continue;
-  html+=rowHTML(steps[j],j,j===i,infos?infos[j]:null,labels?labels[j]:('第 '+(j+1)+' 步'),extraClsFn?extraClsFn(j):'')}
+  html+=rowHTML(steps[j],j,j===i,infos?infos[j]:null,labels?labels[j]:String(j+1),extraClsFn?extraClsFn(j):'')}
+ var prevTop=boardEl.scrollTop,prevH=boardEl.scrollHeight,prevC=boardEl.clientHeight;
+ var atBottom=prevH-prevTop-prevC<70; /* 讀者本來停在最新步，才跟著捲 */
  boardEl.innerHTML=html;
  /* 互動式說明：標記、圖解元素可點選看角色（鍵盤也可聚焦） */
  boardEl.querySelectorAll('.st-chip,.dterm,.termbox,.seg,.sidebox,.op-wrap,.subst-val').forEach(function(el){
   el.classList.add('term-click');el.setAttribute('tabindex','0');el.setAttribute('role','button');
-  el.title='點我看這是什麼'});
- boardEl.scrollTop=boardEl.scrollHeight}
+  el.title='說明'});
+ if(atBottom){var smooth=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  boardEl.scrollTo({top:boardEl.scrollHeight,behavior:smooth?'smooth':'auto'})}
+ else boardEl.scrollTop=prevTop} /* 捲回看舊步：位置原封不動 */
 
 /* ===== 迷思提問引擎：依每題實際步驟與數字，生成「有同學這樣做…」診斷題 ===== */
 window.__askOn=true;
@@ -574,11 +645,11 @@ function makeAsks(vsteps,ctx){
   extra=extra||{};
   var o=extra.fill?null:shuffleOpts(optList,extra.noShuffle);
   if(!extra.fill&&!o)return null;
-  var a={pos:pos,type:type,route:route,prio:prio,q:q,opts:o,hint:hint,why:why,
+  var a={pos:pos,type:type,route:route,prio:prio,q:shortAskQ(q),opts:o,hint:shortSay(hint),why:shortSay(why),
    opening:!!extra.opening,ending:!!extra.ending};
   if(extra.drag)a.drag=extra.drag;if(extra.fill)a.fill=extra.fill;
   cands.push(a);return a}
- var isInserted=function(s){return /^先寫完整/.test(plainText(s.say))};
+ var isInserted=function(s){return !!s.inserted};
  var hasAnim=function(a){return vsteps.some(function(s){return s.anim===a})};
  /* ---- 選擇題影片：先判斷選項，結尾診斷容易被騙的選項 ---- */
  if(ctx.quizOpts&&ctx.quizOpts.opts&&ctx.quizOpts.opts.length>=2){
@@ -970,20 +1041,20 @@ function createAskCard(ask,opt){
  card.setAttribute('role','group');card.setAttribute('aria-label','迷思問題：'+ask.type);
  var speak=function(t){if(opt.onSpeak)opt.onSpeak(t)};
  var teacherMode=document.body.classList.contains('teacher');
- card.innerHTML='<div class="ask-head"><span class="ask-badge">⚠ 迷思問題</span>'
+ card.innerHTML='<div class="ask-head"><span class="ask-badge">⚠ 想一想</span>'
   +(opt.label?'<span class="ask-count">'+escHtml(opt.label)+'</span>':'')
-  +'<span class="ask-type">'+(teacherMode?escHtml(ask.type):'容易錯的地方，想一想再選')+'</span></div>'
+  +(teacherMode?'<span class="ask-type">'+escHtml(ask.type)+'</span>':'')+'</div>'
   +'<div class="ask-q">'+ask.q+'</div>'
-  +(ask.drag?'<div class="drag-track"><span class="drag-side">等號左邊</span><span class="drag-eq">＝</span>'
-    +'<span class="drag-side">等號右邊</span><button type="button" class="drag-chip" aria-label="把這一項拖過等號">'
+  +(ask.drag?'<div class="drag-track"><span class="drag-side">左邊</span><span class="drag-eq">＝</span>'
+    +'<span class="drag-side">右邊</span><button type="button" class="drag-chip" aria-label="把這一項拖過等號">'
     +ask.drag.aHtml+'</button></div>'
-    +'<div class="drag-cap">👆 把這一項拖過等號，看看它會變成什麼（也可以直接點選下面的答案）</div>':'')
+    +'<div class="drag-cap">👆 拖過等號</div>':'')
   +'<div class="ask-opts"></div>'
   +'<div class="ask-fb" aria-live="polite"></div>'
-  +'<div class="ask-hint">💡 提示：'+ask.hint+'</div>'
-  +'<div class="ask-actions"><button type="button" class="ask-hintbtn">先看提示</button>'
-  +(opt.teacherSkip?'<button type="button" class="ask-skip">跳過提問 ▶</button>':'')
-  +'<button type="button" class="ask-continue primary">'+(opt.continueLabel||'繼續播放 ▶')+'</button></div>';
+  +'<div class="ask-hint">💡 '+ask.hint+'</div>'
+  +'<div class="ask-actions"><button type="button" class="ask-hintbtn">提示</button>'
+  +(opt.teacherSkip?'<button type="button" class="ask-skip">跳過 ▶</button>':'')
+  +'<button type="button" class="ask-continue primary">'+(opt.continueLabel||'繼續 ▶')+'</button></div>';
  var fb=card.querySelector('.ask-fb'),hintDiv=card.querySelector('.ask-hint'),
      contBtn=card.querySelector('.ask-continue'),hintBtn=card.querySelector('.ask-hintbtn'),
      optsDiv=card.querySelector('.ask-opts');
@@ -991,7 +1062,7 @@ function createAskCard(ask,opt){
  function refresh(){
   fb.innerHTML=st.fbHtml;fb.className='ask-fb '+st.fbCls;
   hintDiv.style.display=st.hint?'block':'none';
-  hintBtn.textContent=st.hint?'提示已打開':'先看提示';hintBtn.disabled=st.hint;
+  hintBtn.textContent='提示';hintBtn.disabled=st.hint;
   contBtn.style.display=st.done?'':'none';
   optsDiv.querySelectorAll('.ask-opt').forEach(function(b,i){
    var o=ask.opts[i];
@@ -1008,19 +1079,19 @@ function createAskCard(ask,opt){
   contBtn.focus({preventScroll:true})}
  function wrongFeedback(mis,fbText){
   st.tries++;
-  var msg='✗ 你選的是「<b>'+escHtml(mis||ask.type)+'</b>」的想法。'+(fbText||'');
+  var msg='✗ <b>'+escHtml(mis||ask.type)+'</b>。'+shortSay(fbText||'');
   if(st.tries>=3){
-   setFb(msg+'<br>正確做法是：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'no');
-   speak('正確做法是。'+plainText(ask.why));finish(true)}
+   setFb(msg+'<br>正確：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'no');
+   speak('正確：'+plainText(ask.why));finish(true)}
   else if(st.tries===2){
-   st.hint=true;setFb(msg+'<br>看下面的提示，再試一次。','no');refresh();
-   speak('你選的是'+(mis||ask.type)+'的想法。看提示，再想一想。')}
-  else{setFb(msg+'<br>再想一想，再選一次。','no');refresh();
-   speak('你選的是'+(mis||ask.type)+'的想法。再想一想。')}}
+   st.hint=true;setFb(msg+'<br>看提示，再試。','no');refresh();
+   speak((mis||ask.type)+'。看提示，再試。')}
+  else{setFb(msg+'<br>再試一次。','no');refresh();
+   speak((mis||ask.type)+'。再試一次。')}}
  function answer(i){
   if(st.done)return;st.chosen=i;var o=ask.opts[i];
-  if(o.ok){setFb('✓ <b>答對了！</b>'+ask.why,'ok');
-   speak('答對了。'+plainText(ask.why));finish(false)}
+  if(o.ok){setFb('✓ '+ask.why,'ok');
+   speak(plainText(ask.why));finish(false)}
   else{if(st.wrong.indexOf(i)<0)st.wrong.push(i);wrongFeedback(o.mis,o.fb)}}
  if(ask.fill){
   optsDiv.innerHTML='<div class="ask-fill"><i>'+ask.fill.v+'</i> ＝ '
@@ -1030,7 +1101,7 @@ function createAskCard(ask,opt){
   var doCheck=function(){
    if(st.done)return;
    var v=inp.value.trim().replace(/\s/g,'').replace(/−/g,'-').replace(/^＋/,'');
-   if(!v){setFb('先填一個數字再檢查。','no');refresh();return}
+   if(!v){setFb('先填數字。','no');refresh();return}
    if(ask.fill.accept.indexOf(v)>=0){
     setFb('✓ <b>答對了！</b>'+ask.why,'ok');
     speak('答對了。'+plainText(ask.why));finish(false)}
@@ -1048,7 +1119,7 @@ function createAskCard(ask,opt){
  var skipBtn=card.querySelector('.ask-skip');
  if(skipBtn)skipBtn.onclick=function(){
   st.done=true;st.skipped=true;
-  setFb('⏭ 已跳過提問。正確做法：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'ok');
+  setFb('⏭ 正確：<b>'+askCorrectHtml(ask)+'</b>。'+ask.why,'ok');
   refresh();if(opt.onAnswered)opt.onAnswered(ask);
   if(opt.onDone)opt.onDone(ask)};
  contBtn.onclick=function(){if(opt.onDone)opt.onDone(ask)};
@@ -1082,7 +1153,7 @@ function createAskCard(ask,opt){
     chip.classList.add('flipped');chip.innerHTML=ask.drag.bHtml;
     answer(correctIdx)}
    else{chip.style.transform='';
-    if(moved&&!st.done)setFb('還沒跨過等號喔——把這一項拖到等號右邊，看看符號怎麼變。','no'),refresh()}});
+    if(moved&&!st.done)setFb('還沒跨過等號。','no'),refresh()}});
   chip.addEventListener('click',function(e){
    if(moved){moved=false;return}
    if(!st.done){chip.classList.add('flipped');chip.innerHTML=ask.drag.bHtml;
@@ -1092,22 +1163,22 @@ function createAskCard(ask,opt){
 /* ===== 互動式說明：點選算式中的項／圖解元素，看它的名稱與角色 ===== */
 function termInfoText(el){
  var t=el.textContent.replace(/\s+/g,' ').trim();
- if(el.classList.contains('st-x'))return '🔵 <b>未知數項</b>：含未知數的項（藍框）。解題時把它們移到等號同一邊，係數是未知數前面的倍數。';
- if(el.classList.contains('st-num'))return '🟠 <b>常數／已知數</b>（橘框）：不含未知數的數，移到等號另一邊時記得變號。';
- if(el.classList.contains('st-frac'))return '🍰 <b>分數線</b>：有括號的作用，分子整包一起處理；去分母時每一項都要乘。';
- if(el.classList.contains('st-paren'))return '🧺 <b>括號</b>：裡面每一項都要顧到，括號外的數（或負號）乘到每一項。';
- if(el.classList.contains('st-eq'))return '⚖️ <b>等號</b>：兩邊一樣大。兩邊做相同的事，等號才繼續成立；整邊交換不用變號。';
- if(el.classList.contains('st-change'))return '🌸 <b>這一步變動</b>：'+escHtml(t.replace(/^粉紅：這一步變動\s*/,''))+'。盯著它看，其他項都沒動。';
- if(el.classList.contains('op-wrap'))return '✖️ <b>同乘／同除標記</b>：'+escHtml(t)+'。等號兩邊每一項都要做，不能只做一部分，常數項也不能漏。';
- if(el.classList.contains('subst-val'))return '⭕ <b>代入的數字</b>：把圓框的 '+escHtml(t)+' 代進未知數的位置（乘以係數），左右相等才是解。每個值一色，方便對照。';
+ if(el.classList.contains('st-x'))return '🔵 <b>未知項</b>：移到等號同一邊。';
+ if(el.classList.contains('st-num'))return '🟠 <b>常數</b>：移邊要變號。';
+ if(el.classList.contains('st-frac'))return '🍰 <b>分數線</b>：分子整包。';
+ if(el.classList.contains('st-paren'))return '🧺 <b>括號</b>：乘到每一項。';
+ if(el.classList.contains('st-eq'))return '⚖️ <b>等號</b>：兩邊相等，交換不變號。';
+ if(el.classList.contains('st-change'))return '🌸 <b>變動</b>：'+escHtml(t.replace(/^變動\s*/,''))+'。';
+ if(el.classList.contains('op-wrap'))return '✖️ <b>同乘／同除</b>：每一項都做，常數不漏。';
+ if(el.classList.contains('subst-val'))return '⭕ <b>代入 '+escHtml(t)+'</b>：兩邊相等才是解。';
  if(el.classList.contains('dterm'))return el.classList.contains('const')
-  ?'🟠 <b>常數項</b>：'+escHtml(t)+'。同乘去分母時它也要乘，最容易被漏掉。'
-  :'🔵 <b>含未知數的項</b>：'+escHtml(t)+'。逐項點名，每一項都要乘／移動。';
- if(el.classList.contains('termbox'))return '⚖️ <b>天平的一邊</b>：'+escHtml(t)+'。兩邊做相同的事，天平保持平衡，等號才成立。';
+  ?'🟠 <b>常數項</b>：'+escHtml(t)+'，同乘不漏。'
+  :'🔵 <b>未知項</b>：'+escHtml(t)+'，每一項都乘。';
+ if(el.classList.contains('termbox'))return '⚖️ <b>天平一邊</b>：'+escHtml(t)+'。兩邊同做。';
  if(el.classList.contains('seg'))return el.classList.contains('sx')
-  ?'🔵 <b>長條圖・未知數段</b>：'+escHtml(t)+'。括號外的數要乘到這一段。'
-  :'🟠 <b>長條圖・常數段</b>：'+escHtml(t)+'。括號外的數也要乘到這一段，最容易漏。';
- if(el.classList.contains('sidebox'))return '📦 <b>等號的一邊</b>：'+escHtml(t)+'。先分清左右兩邊，再看這一步變動哪裡。';
+  ?'🔵 <b>未知段</b>：'+escHtml(t)+'，要乘到。'
+  :'🟠 <b>常數段</b>：'+escHtml(t)+'，也要乘到。';
+ if(el.classList.contains('sidebox'))return '📦 <b>等號一邊</b>：'+escHtml(t)+'。';
  return escHtml(t)}
 var termInfoEl=null,termInfoTimer=null;
 function showTermInfo(el,x,y){
@@ -1138,15 +1209,14 @@ document.addEventListener('keydown',function(e){
 /* ===== 元件產生器 ===== */
 var uid=0;
 function player(title,steps){var id='pl'+(++uid);PLAYERS[id]=steps;
- return '<div class="player" data-player="'+id+'"><b class="blue">▶ 一步一步看：'+title+'</b>'
+ return '<div class="player" data-player="'+id+'" data-fulltitle="'+escAttr(title)+'"><b class="blue">▶ '+shortTitle(title)+'</b>'
  +'<div class="stage"><div class="routebox"></div><div class="board"></div><div class="say"></div></div>'
  +'<div class="controls"><button class="prev">◀ 上一步</button><span class="dots"></span>'
  +'<button class="next primary">下一步 ▶</button><button class="auto">自動播放</button><button class="replay">↺ 重播</button></div></div>'}
 var PLAYERS={};
 function ladder(hints){var id='ld'+(++uid);
- var lab=['👀 看圖圈關鍵','🧭 路線圖下一步','✏️ 半成品算式填空'];
- return '<div class="ladder" data-ladder><button class="pinkb open-hint">💡 卡住了？看提示（第 1 層：看圖圈關鍵）</button>'
- +hints.map(function(h,i){return '<div class="step"><b>提示 '+(i+1)+'／'+hints.length+' '+(lab[i]||'')+'：</b>'+h+'</div>'}).join('')+'</div>'}
+ return '<div class="ladder" data-ladder><button class="pinkb open-hint">💡 提示 1</button>'
+ +hints.map(function(h,i){return '<div class="step"><b>提示 '+(i+1)+'：</b>'+h+'</div>'}).join('')+'</div>'}
 function mcq(q,opts,correct,feed,scoreKey){var id='q'+(++uid);FEED[id]=feed;
  return '<div class="quiz" data-mcq data-feed="'+id+'" data-correct="'+correct+'" '+(scoreKey?'data-score="'+scoreKey+'"':'')+'><div>'+q+'</div><div class="opts">'
  +opts.map(function(o,i){return '<button data-i="'+i+'">'+o+'</button>'}).join('')
@@ -1155,11 +1225,12 @@ var FEED={};
 function fill(q,accept,okMsg,wrongMap,placeholder){var id='f'+(++uid);FILLS[id]={accept:accept,ok:okMsg,wrong:wrongMap||{}};
  return '<div class="quiz" data-fill data-fillid="'+id+'"><div>'+q+'</div><div style="margin:10px 0"><input placeholder="'+(placeholder||'填入答案')+'" aria-label="填空"> <button class="primary check">檢查</button></div><div class="fb"></div></div>'}
 var FILLS={};
-function exHead(n,title,code){return '<div class="ex"><b>例 '+n+'</b><span>'+title+' <small class="tonly">學習內容 '+code+'</small></span></div>'}
+function exHead(n,title,code){var k=/列/.test(title)?'列式':/加法/.test(title)?'等量加法':/減法/.test(title)?'等量減法':/乘法/.test(title)?'等量乘法':/除法/.test(title)?'等量除法':/移項/.test(title)?'移項':'解方程式';
+ return '<div class="ex"><b>例 '+n+'</b><span>'+k+' <small class="tonly">'+code+'</small></span></div>'}
 function keyBox(title,body){return '<div class="key"><span class="lab">Key point</span><span>'+title+'</span><div class="box">'+body+'</div></div>'}
-function stuck(q){return '<div class="stuck"><button class="pinkb stuck-btn">🆘 我卡住了</button><div class="msg"><b>先想一想：</b>'+q+'</div></div>'}
-function ansBox(html,label){return '<button class="reveal greenb">'+(label||'作答後看解答')+'</button><div class="ans hintbox"><span class="lab">解答</span><div>'+html+'</div></div>'}
-function pracHead(){return '<div><span class="prac">✏️ 隨堂練習</span></div>'}
+function stuck(q){return '<div class="stuck"><button class="pinkb stuck-btn">🆘 卡住了</button><div class="msg">'+q+'</div></div>'}
+function ansBox(html,label){return '<button class="reveal greenb">'+(label||'看解答')+'</button><div class="ans hintbox"><span class="lab">解答</span><div>'+html+'</div></div>'}
+function pracHead(){return '<div><span class="prac">✏️ 隨堂</span></div>'}
 </script>
 <script>
 /* ===== 16 頁內容（課本 p.187–202） ===== */
@@ -1209,7 +1280,7 @@ P(189,'方程式的解',
 '<div class="topic"><b>主題 2</b><span>解一元一次方程式</span></div><span class="sub">方程式的解</span>'
 +'<p>回到筆的問題：<span class="eq">3'+X+'＋5＝14</span>。'+X+' 到底是多少？把 '+X+'＝1、2、3 分別代入左邊算算看（點按鈕代入）：</p>'
 +'<div class="quiz" data-subst><div class="opts"><button data-v="1">代入 '+X+'＝<span class="subst-val subst-c0">1</span></button><button data-v="2">代入 '+X+'＝<span class="subst-val subst-c1">2</span></button><button data-v="3">代入 '+X+'＝<span class="subst-val subst-c2">3</span></button></div>'
-+'<p class="legend-light">圖例：藍框 '+X+' 是未知數；<span class="subst-val subst-c0">1</span> <span class="subst-val subst-c1">2</span> <span class="subst-val subst-c2">3</span> 是分別代入的數字，各用一色，算式裡同色就是同一個代入值。</p>'
++'<p class="legend-light">藍框＝未知數；同色＝同一個代入值。</p>'
 +'<table><tr><th>'+X+'</th><th>3'+X+'＋5 的值</th><th>是否等於 14</th></tr>'
 +'<tr data-row="1"><td><span class="subst-val subst-c0">1</span></td><td class="c1">？</td><td class="c2">？</td></tr>'
 +'<tr data-row="2"><td><span class="subst-val subst-c1">2</span></td><td class="c1">？</td><td class="c2">？</td></tr>'
@@ -1456,11 +1527,16 @@ P(202,'自我評量（續）・挑戰題',
 var book=document.getElementById('book'),cur=0,bookmark=-1,score={};
 PAGES.forEach(function(p,i){
  var sec=document.createElement('section');sec.className='page';sec.dataset.no=p.no;
- sec.innerHTML='<div class="phead'+(p.no%2===0?' rev':'')+'"><span class="no">'+p.no+'</span><span>3-2　一元一次方程式</span></div>'+p.html;
+ sec.innerHTML='<div class="phead'+(p.no%2===0?' rev':'')+'"><span class="no">'+p.no+'</span><span>3-2</span></div>'+p.html;
  book.appendChild(sec)});
 var tocList=document.getElementById('tocList');
+function shortPageTitle(t){return t.replace(/^章首・/,'').replace('一元一次方程式的意義','方程式的意義')
+ .replace('一元一次方程式的列式','列式').replace(/等量公理（加法・減法）/,'等量公理・加減')
+ .replace(/等量公理（乘法・除法）/,'等量公理・乘除').replace(/等量(加法|減法|乘法|除法)公理/g,'等量$1')
+ .replace('綜合解題・雙欄對照','綜合解題').replace('移項法則・數學好好玩','移項')
+ .replace('重點整理・自我檢核','重點整理').replace('自我評量（續）・挑戰題','自我評量・挑戰')}
 PAGES.forEach(function(p,i){var b=document.createElement('button');
- b.innerHTML='<span class="pg">'+p.no+'</span>'+p.title+' <span class="bm"></span>';
+ b.innerHTML='<span class="pg">'+p.no+'</span>'+shortPageTitle(p.title)+' <span class="bm"></span>';
  b.onclick=function(){go(i);document.getElementById('toc').classList.remove('open')};tocList.appendChild(b)});
 function go(i){cur=Math.max(0,Math.min(PAGES.length-1,i));
  document.querySelectorAll('.page').forEach(function(s,j){s.classList.toggle('on',j===cur)});
@@ -1469,23 +1545,34 @@ function go(i){cur=Math.max(0,Math.min(PAGES.length-1,i));
  document.getElementById('prevBtn').disabled=cur===0;
  document.getElementById('nextBtn').disabled=cur===PAGES.length-1;
  document.getElementById('bmBtn').textContent=(bookmark===cur?'★ 已加書籤':'☆ 書籤');
- window.scrollTo(0,0)}
+ window.scrollTo({top:0,left:0,behavior:'instant'})}
 document.getElementById('prevBtn').onclick=function(){go(cur-1)};
 document.getElementById('nextBtn').onclick=function(){go(cur+1)};
 document.getElementById('tocBtn').onclick=function(){document.getElementById('toc').classList.add('open')};
 document.getElementById('toc').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
 document.addEventListener('keydown',function(e){
  if(e.target.closest&&e.target.closest('input,textarea,.ask-card'))return;
+ if(document.querySelector('#vidModal.open,#vidCatalog.open,#toc.open'))return;
  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-var tx=null;document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
-document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;
- if(Math.abs(dx)>70&&!e.target.closest('input,button,.ask-card,#vidModal,#termInfo'))go(cur+(dx<0?1:-1));tx=null},{passive:true});
+/* 滑動翻頁只認明確、快速的水平滑動；垂直捲動閱讀絕不翻頁，
+   互動元素（播放器、選項、拖曳、填空）上操作也不翻頁 */
+var tx=null,ty=null,tt=0;
+document.addEventListener('touchstart',function(e){
+ if(e.touches.length!==1){tx=null;return}
+ tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;
+ var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty,dt=Date.now()-tt;
+ tx=null;
+ if(dt>600||Math.abs(dx)<90||Math.abs(dx)<2.2*Math.abs(dy))return;
+ if(e.target.closest('input,textarea,select,button,a,.ask-card,.player,.quiz,#vidModal,#vidCatalog,#toc,#termInfo'))return;
+ go(cur+(dx<0?1:-1))},{passive:true});
 document.getElementById('modeBtn').onclick=function(){var t=document.body.classList.toggle('teacher');
- this.textContent=t?'教師模式（顯示紅字答案）':'學生模式'};
+ this.textContent=t?'教師模式':'學生模式'};
 document.getElementById('fontBtn').onclick=function(){var b=document.body.classList.toggle('big');
  this.textContent=b?'A－ 還原':'A＋ 放大'};
-document.getElementById('bmBtn').onclick=function(){bookmark=cur;go(cur);
- tocList.children[cur].querySelector('.bm').textContent='★'};
+document.getElementById('bmBtn').onclick=function(){bookmark=cur;
+ this.textContent='★ 已加書籤';
+ tocList.children[cur].querySelector('.bm').textContent='★'}; /* 只加書籤，不跳頁首 */
 document.getElementById('fsBtn').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();
  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen()};
 document.addEventListener('click',function(e){
@@ -1493,7 +1580,7 @@ document.addEventListener('click',function(e){
   var i=PAGES.findIndex(function(p){return p.no===n});if(i>=0)go(i)}
  var r=e.target.closest('.reveal');if(r){var a=r.nextElementSibling;
   if(a&&a.classList.contains('ans')){a.classList.toggle('revealed');
-   r.textContent=a.classList.contains('revealed')?'隱藏解答':'作答後看解答'}}
+   r.textContent=a.classList.contains('revealed')?'隱藏解答':'看解答'}}
  var s=e.target.closest('.stuck-btn');if(s){var m=s.nextElementSibling;
   m.style.display=m.style.display==='block'?'none':'block'}});
 /* 步驟播放器：統一由後面的 initPlayerEl 初始化（含迷思提問互動） */
@@ -1501,7 +1588,7 @@ document.addEventListener('click',function(e){
 document.querySelectorAll('[data-ladder]').forEach(function(el){
  var steps=el.querySelectorAll('.step'),btn=el.querySelector('.open-hint'),n=0;
  btn.onclick=function(){if(n<steps.length){steps[n].classList.add('open');n++;
-  btn.textContent=n<steps.length?'💡 再給一點提示（第 '+(n+1)+' 層）':'提示已全部打開，試著自己完成！';
+  btn.textContent=n<steps.length?'💡 提示 '+(n+1):'提示全開';
   if(n>=steps.length)btn.disabled=true}}});
 /* 選擇題 */
 function updateScore(){document.querySelectorAll('[data-scoreboard]').forEach(function(el){
@@ -1512,16 +1599,16 @@ document.querySelectorAll('[data-mcq]').forEach(function(el){
  el.querySelectorAll('.opts button').forEach(function(b){b.onclick=function(){
   el.querySelectorAll('.opts button').forEach(function(x){x.classList.remove('sel')});
   b.classList.add('sel');var i=+b.dataset.i,ok=i===correct;
-  fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ ':'✗ ')+feed[i];
+  fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ ':'✗ ')+shortFb(feed[i]);
   if(el.dataset.score){score[el.dataset.feed]=ok;updateScore()}}})});
 /* 填空題 */
 document.querySelectorAll('[data-fill]').forEach(function(el){
  var d=FILLS[el.dataset.fillid],inp=el.querySelector('input'),fb=el.querySelector('.fb');
  function check(){var v=inp.value.trim().replace(/\s/g,'').replace('−','-');
-  if(!v){fb.className='fb no';fb.textContent='先填一個答案再檢查喔。';return}
+  if(!v){fb.className='fb no';fb.textContent='先填答案。';return}
   var ok=d.accept.some(function(a){return a.replace('−','-')===v});
   fb.className='fb '+(ok?'ok':'no');
-  fb.innerHTML=ok?'✓ '+d.ok:'✗ '+(d.wrong[v]||d.wrong[inp.value.trim()]||'再想一想：可以打開下面的提示階梯，或回想這一步用了哪個公理。')}
+  fb.innerHTML=ok?'✓ '+shortFb(d.ok):'✗ '+shortFb(d.wrong[v]||d.wrong[inp.value.trim()]||'看提示，再試。')}
  el.querySelector('.check').onclick=check;
  inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()})});
 /* 代入表格 p.189 */
@@ -1534,7 +1621,7 @@ document.querySelectorAll('[data-subst]').forEach(function(el){
   row.querySelector('.c2').innerHTML=vals[v][1];
   row.style.background=v==='3'?'#e6f6da':'#fff';
   fb.className='fb '+(v==='3'?'ok':'no');
-  fb.innerHTML=v==='3'?'✓ 只有 '+X+'＝'+sv+' 使等號成立，所以 '+X+'＝'+sv+' 是方程式的解。':'✗ 把圓框的 '+sv+' 代進去，左邊是 '+vals[v][0]+'，不等於 14，所以 '+X+'＝'+sv+' 不是解。再試別的數。'}})});
+  fb.innerHTML=v==='3'?'✓ '+X+'＝'+sv+' 是解。':'✗ 左邊 '+vals[v][0]+'≠14，不是解。'}})});
 /* 天平實驗 p.190 */
 document.querySelectorAll('[data-balance-lab]').forEach(function(el){
  var L=0,R=0,anim=el.querySelector('.anim'),say=el.querySelector('.say');
@@ -1551,7 +1638,7 @@ document.querySelectorAll('[data-puzzle]').forEach(function(el){
  var grid=el.querySelector('.puzzle'),bank=el.querySelector('.bank'),fb=el.querySelector('.fb');
  layout.forEach(function(c,i){var d=document.createElement('div');
   d.className='cell'+(answer[i]?' fill':'');d.textContent=c;d.dataset.i=i;
-  if(answer[i])d.onclick=function(){if(!sel){fb.className='fb no';fb.textContent='先點下面一個數字，再點格子。';return}
+  if(answer[i])d.onclick=function(){if(!sel){fb.className='fb no';fb.textContent='先點數字。';return}
    d.textContent=sel;d.classList.toggle('good',answer[i]===sel);check()};
   grid.appendChild(d)});
  ['1','4','5','6','7'].forEach(function(n){var b=document.createElement('button');b.textContent=n;
@@ -1560,15 +1647,15 @@ document.querySelectorAll('[data-puzzle]').forEach(function(el){
  function check(){var cells=grid.children,done=true,all=true;
   Object.keys(answer).forEach(function(i){if(!cells[i].textContent)done=false;
    if(cells[i].textContent!==answer[i])all=false});
-  if(done&&all){fb.className='fb ok';fb.textContent='✓ 全部正確！6÷2＝3、1＋4＝5、6＋1＝7、2×4＝8，橫豎都成立。'}
-  else if(done){fb.className='fb no';fb.textContent='✗ 有格子不對，檢查每一列、每一行的算式。'}}});
+  if(done&&all){fb.className='fb ok';fb.textContent='✓ 全部正確！'}
+  else if(done){fb.className='fb no';fb.textContent='✗ 再檢查每一列、行。'}}});
 /* 挑錯題 p.202 */
 document.querySelectorAll('[data-errfind]').forEach(function(el){
  var fb=el.querySelector('.fb');
  el.querySelectorAll('.errline').forEach(function(b){b.onclick=function(){
   el.querySelectorAll('.errline').forEach(function(x){x.classList.remove('bad','good')});
   if(b.dataset.bad){b.classList.add('bad');fb.className='fb ok';
-   fb.innerHTML='✓ 找到了！去分母同乘 6 時，右邊的 ＋2 沒有乘 6，應該是 ＋12。這是去分母最常見的錯誤：漏乘常數項。'}
+   fb.innerHTML='✓ ＋2 沒乘 6，應是 ＋12：漏乘常數。'}
   else{b.classList.add('good');fb.className='fb no';
    fb.textContent='這一步沒錯。再往前檢查：去分母那一步，每一項都乘 6 了嗎？'}}})});
 go(0);
@@ -1582,8 +1669,8 @@ body.teacher .gated .stage{display:flex}body.teacher .gated .controls{display:fl
 /* ===== 逐題小動畫（作答後解鎖）＋迷思概念卡 ===== */
 function S(eq,say,anim,chip){return{eq:eq,say:say,anim:anim||'pop',chip:chip}}
 function gatedPlayer(title,steps){var id='pl'+(++uid);PLAYERS[id]=steps;
- return '<div class="player gated" data-player="'+id+'"><b class="blue">🎬 逐題小動畫：'+title+'</b>'
- +'<div class="lock"><span>🔒 先自己作答或看提示，再解鎖步驟動畫（教師模式可直接播放）</span><button class="primary unlock">我已作答，解鎖動畫</button></div>'
+ return '<div class="player gated" data-player="'+id+'" data-fulltitle="'+escAttr(title)+'"><b class="blue">🎬 '+shortTitle(title)+'</b>'
+ +'<div class="lock"><span>🔒 先作答</span><button class="primary unlock">解鎖 ▶</button></div>'
  +'<div class="stage"><div class="routebox"></div><div class="board"></div><div class="say"></div></div>'
  +'<div class="controls"><button class="prev">◀ 上一步</button><span class="dots"></span><button class="next primary">下一步 ▶</button><button class="auto">自動播放</button><button class="replay">↺ 重播</button></div></div>'}
 var EXTRA={
@@ -1634,10 +1721,9 @@ var EXTRA={
 };
 /* 迷思概念卡 */
 function misCard(title,wrong,why,right,checkQ,opts,correct,feed){
- return '<div class="hintbox" style="border-color:#f2c94c;background:#fffdf0"><span class="lab" style="color:#b8860b">⚠ 迷思概念：'+title+'</span>'
- +'<p><b>常見想法：</b>'+wrong+'<br><b>為什麼錯：</b>'+why+'<br><b class="green">正確想法：</b>'+right+'</p>'
- +'<div class="contrast"><div class="wrong"><span class="mark">✗ 常見想法</span>'+wrong+'</div><div class="right"><span class="mark">✓ 正確想法</span>'+right+'</div></div>'
- +mcq('快速自我檢查：'+checkQ,opts,correct,feed)+'</div>'}
+ return '<div class="hintbox" style="border-color:#f2c94c;background:#fffdf0"><span class="lab" style="color:#b8860b">⚠ '+title+'</span>'
+ +'<p><b>✗</b> '+wrong+'<br><b>為什麼：</b>'+why+'<br><b class="green">✓</b> '+right+'</p>'
+ +mcq(checkQ,opts,correct,feed)+'</div>'}
 var MIS={
 187:misCard('3'+X+' 是 3＋'+X+'？'+X+' 是物品？','把 3'+X+' 看成 3＋'+X+'，或以為 '+X+' 是「筆」這個物品。','若 '+X+'＝3，3'+X+'＝3×3＝9，但 3＋'+X+'＝6，不一樣。'+X+' 代表「每支筆的價錢」這個<b>數</b>，不是筆本身。「一元」指一個未知數，「一次」指次數 1。','3'+X+' 是 3×'+X+'；'+X+' 是一個數，要寫清楚它代表什麼（單位與意義）。',
  '若 '+X+'＝4，3'+X+'＝？',['7','12'],1,['3＋4＝7 是把乘法看成加法了。','答對了！3×4＝12。']),
@@ -1667,7 +1753,7 @@ function initPlayerEl(el){if(el.dataset.askInit)return;el.dataset.askInit='1';
  var board=el.querySelector('.board'),routebox=el.querySelector('.routebox'),say=el.querySelector('.say'),dots=el.querySelector('.dots'),infos=substInfoForSteps(steps);
  /* 互動式說明：步驟播放器也安插迷思提問，答對寫進累積黑板 */
  var titleEl=el.querySelector('b');
- var asks=makeAsks(steps,{title:titleEl?titleEl.textContent:'',stemText:eqText(steps[0]&&steps[0].eq),
+ var asks=makeAsks(steps,{title:el.dataset.fulltitle||(titleEl?titleEl.textContent:''),stemText:eqText(steps[0]&&steps[0].eq),
   firstEq:steps[0]&&steps[0].eq});
  var askSlot=document.createElement('div');askSlot.className='ask-slot';askSlot.style.display='none';
  el.querySelector('.stage').after(askSlot);
@@ -1681,35 +1767,35 @@ function initPlayerEl(el){if(el.dataset.askInit)return;el.dataset.askInit='1';
   askSlot.innerHTML='';askSlot.style.display='block';
   var idx=asks.indexOf(ask)+1;
   askSlot.appendChild(createAskCard(ask,{
-   label:'第 '+idx+'／'+asks.length+' 題',continueLabel:'繼續看下一步 ▶',
+   label:idx+'/'+asks.length,
    teacherSkip:document.body.classList.contains('teacher'),
    onAnswered:function(a){
     records[a.pos]=a;
     var rec=document.createElement('div');rec.className='brow askrow now';
-    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'容易錯的地方')+'</span></div>'
+    rec.innerHTML='<div class="brow-head"><span class="bkind">❓</span>'
+     +(document.body.classList.contains('teacher')?'<span class="misbadge">⚠ '+escHtml(a.type)+'</span>':'')+'</div>'
      +'<div class="beq ask-q">'+a.q+'</div>'
      +'<div class="ask-status">'+askStatusHtml(a)+'</div>';
     board.appendChild(rec);board.scrollTop=board.scrollHeight},
    onDone:function(){askSlot.style.display='none';askSlot.innerHTML='';if(after)after()}}));
-  if(!noScroll)askSlot.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  /* 提問卡就地出現，不捲動頁面拉走讀者 */}
  function show(){var st=steps[i];renderCumulative(board,routebox,steps,i,infos);
   Object.keys(records).forEach(function(p){
    if(+p<=i+1){var a=records[p],rec=document.createElement('div');
     rec.className='brow askrow done';
-    rec.innerHTML='<div class="brow-head"><span class="bkind">❓ 迷思問題</span>'
-     +'<span class="misbadge">⚠ '+(document.body.classList.contains('teacher')?escHtml(a.type):'容易錯的地方')+'</span></div>'
+    rec.innerHTML='<div class="brow-head"><span class="bkind">❓</span>'
+     +(document.body.classList.contains('teacher')?'<span class="misbadge">⚠ '+escHtml(a.type)+'</span>':'')+'</div>'
      +'<div class="beq ask-q">'+a.q+'</div>'
      +'<div class="ask-status">'+askStatusHtml(a)+'</div>';
     board.appendChild(rec)}});
-  say.innerHTML='<b>第 '+(i+1)+' 步：</b>'+colorizeSubst(st.say,infos[i]);
+  say.innerHTML=colorizeSubst(shortSay(st.say),infos[i]);
   if(st.say.indexOf('⚠')>=0)say.style.background='#ffe9e9';else say.style.background='#fff7e0';
   dots.innerHTML=steps.map(function(_,j){return '<span class="'+(j<=i?'done':'')+'">●</span>'}).join('');
   el.querySelector('.prev').disabled=i===0;el.querySelector('.next').disabled=i===steps.length-1;
   /* 開頭提問與結尾提問在到達時出現 */
   var pa=pendingAsk(i===steps.length-1?steps.length:0);
   if(pa&&askSlot.style.display==='none')showAsk(pa,null,true)}
- function stop(){if(timer){clearInterval(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
+ function stop(){if(timer){clearTimeout(timer);timer=null;el.querySelector('.auto').textContent='自動播放'}}
  function tryNext(resumeAuto){
   if(i>=steps.length-1){stop();return}
   var pa=pendingAsk(i+1);
@@ -1724,8 +1810,12 @@ function initPlayerEl(el){if(el.dataset.askInit)return;el.dataset.askInit='1';
   askSlot.style.display='none';askSlot.innerHTML='';i=0;show()};
  el.querySelector('.auto').onclick=function(){if(timer){stop();return}this.textContent='⏸ 暫停';
   if(i>=steps.length-1){asks.forEach(function(a){delete a._state});records={};i=0}
-  show();timer=setInterval(function(){
-   if(i<steps.length-1)tryNext(true);else stop()},3400)};
+  show();
+  var tick=function(){var dwellMs=Math.max(4200,Math.min(12000,(steps[i].say||'').length*320));
+   timer=setTimeout(function(){timer=null;
+    if(i<steps.length-1){tryNext(true);if(timer===null&&askSlot.style.display==='none')tick()}
+    else stop()},dwellMs)};
+  tick()};
  var un=el.querySelector('.unlock');if(un)un.onclick=function(){el.classList.add('unlocked')};
  show()}
 /* 課本內嵌的示範播放器也用互動版初始化（提問＋點項） */
@@ -1733,12 +1823,12 @@ document.querySelectorAll('[data-player]').forEach(initPlayerEl);
 function initMcqEl(el){var correct=+el.dataset.correct,feed=FEED[el.dataset.feed],fb=el.querySelector('.fb');
  el.querySelectorAll('.opts button').forEach(function(b){b.onclick=function(){
   el.querySelectorAll('.opts button').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');
-  var i=+b.dataset.i,ok=i===correct;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ ':'✗ ')+feed[i]}})}
+  var i=+b.dataset.i,ok=i===correct;fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'✓ ':'✗ ')+shortFb(feed[i])}})}
 /* 注入逐題動畫與迷思卡 */
 document.querySelectorAll('.page').forEach(function(sec){
  var no=+sec.dataset.no,html='';
  if(MIS[no])html+=MIS[no];
- if(EXTRA[no])html+='<h3 class="blue">🎬 逐題步驟小動畫（作答後解鎖）</h3>'+EXTRA[no].map(function(e){return gatedPlayer(e[0],e[1])}).join('');
+ if(EXTRA[no])html+='<h3 class="blue">🎬 逐題動畫</h3>'+EXTRA[no].map(function(e){return gatedPlayer(e[0],e[1])}).join('');
  if(html){var stuckEl=sec.querySelector('.stuck');var div=document.createElement('div');div.innerHTML=html;
   if(stuckEl)sec.insertBefore(div,stuckEl);else sec.appendChild(div);
   div.querySelectorAll('[data-player]').forEach(initPlayerEl);
@@ -1750,7 +1840,7 @@ document.addEventListener('click',function(e){
 /* 迷思概念總整理頁（插在 p.200 之後） */
 (function(){var items=[[187,'3'+X+' 看成 3＋'+X+'、'+X+' 是物品、一元/一次的意義'],[188,'列式順序寫反、設未知數不寫單位'],[189,'代入把係數相加、不驗算'],[190,'等量公理只改一邊、同除以 0'],[192,'移項忘變號、同邊合併與跨等號混淆'],[193,'6＝'+X+' 以為寫反'],[194,'乘除顛倒（'+X+' 除以 7 等於 −3，'+X+' 不是負七分之三）'],[195,'漏負號、合併不同類項 3'+X+'＋5＝8'+X],[198,'分配律漏乘、−（'+X+'＋3）第二項忘變號'],[199,'去分母漏乘常數、分數線括號作用、最小公倍數選錯'],[202,'驗算代回移項後的式子']];
  var sec=document.createElement('section');sec.className='page';sec.dataset.no='200';
- sec.innerHTML='<div class="phead rev"><span class="no">整理</span><span>3-2　一元一次方程式</span></div>'
+ sec.innerHTML='<div class="phead rev"><span class="no">整理</span><span>3-2</span></div>'
  +'<div class="pinkhead">迷 思 概 念 總 整 理</div><p>這些想法很常見，先自己檢查，再點回原頁看動畫講解。</p>'
  +items.map(function(it){return '<div class="review"><b>'+it[1]+'</b> <button data-goto="'+it[0]+'">↩ 回 p.'+it[0]+' 看講解</button>'
   +'<div class="ans hintbox"><span class="lab">教師教學提醒</span> 提問診斷：請學生代入一個具體數字驗算，讓矛盾自己浮現，再問「哪一步和天平/等量公理衝突？」</div></div>'}).join('')
@@ -1761,7 +1851,7 @@ document.addEventListener('click',function(e){
  bookEl.insertBefore(sec,pages[idx+1]||null);
  PAGES.splice(idx+1,0,{no:'整理',title:'迷思概念總整理',html:''});
  tocList.innerHTML='';PAGES.forEach(function(p,i){var b=document.createElement('button');
-  b.innerHTML='<span class="pg">'+p.no+'</span>'+p.title+' <span class="bm"></span>';
+  b.innerHTML='<span class="pg">'+p.no+'</span>'+shortPageTitle(p.title)+' <span class="bm"></span>';
   b.onclick=function(){go(i);document.getElementById('toc').classList.remove('open')};tocList.appendChild(b)});
  go(cur)})();
 </script>
@@ -1806,7 +1896,7 @@ function fmtSide(coef,cons,v){
 function linSteps(a,b,c,d,v,origHtml){
  a=rat(a);b=rat(b);c=rat(c);d=rat(d);
  var steps=[{eq:origHtml||(fmtSide(a,b,v)+' ＝ '+fmtSide(c,d,v)),
-  say:'先圈出含 <i>'+v+'</i> 的項（藍框）和常數（橘框），想一想路線：移項、合併、係數化 1、驗算。',anim:'bal'}];
+  say:'移項、合併、係數化 1。',anim:'bal'}];
  var coef=rSub(a,c),rhs=rSub(d,b);
  if(c[0]!==0)steps.push({eq:fmtSide(coef,b,v)+' ＝ '+fmtRat(d),
   say:fmtTerm(c,v)+' 移到左邊變 '+fmtTerm([-c[0],c[1]],v)+'，跨過等號變號。',anim:'fly',
@@ -1936,23 +2026,23 @@ function simUpdateProgress(){
   var page=sec.dataset.page,items=SIMILAR.filter(function(x){return String(x.page)===page});
   var done=items.filter(function(x){return simDone[x._id]}).length;
   var allDone=Object.keys(simDone).length;
-  sec.querySelector('.sim-progress').textContent='類似題進度：本頁 '+done+'／'+items.length+' 題完成；全書 '+allDone+'／'+SIMILAR.length+' 題完成。';
+  sec.querySelector('.sim-progress').textContent='本頁 '+done+'/'+items.length+'・全書 '+allDone+'/'+SIMILAR.length;
   var wrong=items.filter(function(x){return simWrong[x._id]&&!simDone[x._id]});
   sec.querySelector('.sim-review').textContent=wrong.length?
-   '錯題回顧：'+wrong.map(function(x){return x.title}).join('、')+'（點該題「看影片」看逐步說明，再回來重答）':''})}
+   '錯題：'+wrong.map(function(x){return shortTitle(x.title)}).join('、'):''})}
 (function(){
  var byPage={};
  SIMILAR.forEach(function(it,i){it._id='sim'+i;(byPage[it.page]=byPage[it.page]||[]).push(it)});
  Object.keys(byPage).forEach(function(page){
   var sec=document.querySelector('.page[data-no="'+page+'"]');if(!sec)return;
   var wrap=document.createElement('div');wrap.className='similar-sec';wrap.dataset.page=page;
-  wrap.innerHTML='<h3 style="color:#2e5c0e">✏️ 類似題練習（重新布題）</h3>'
-   +'<p>先自己作答，再看逐步說明影片；答錯會給迷思回饋並記在錯題回顧。</p>'
+  wrap.innerHTML='<h3 style="color:#2e5c0e">✏️ 類似題</h3>'
+   +'<p>先作答，再看影片。</p>'
    +'<div class="sim-progress"></div><div class="sim-review"></div>';
   byPage[page].forEach(function(it){
    var built,ans,hints,title=it.title;
    if(it.type==='lin'){built=linSteps(it.a,it.b,it.c,it.d,it.v,it.orig);ans=built.ans;
-    title=title||('解方程式（'+it.ref+' 類似）');
+    title=title||'解方程式';
     var semi=(built.coef[0]===1&&built.coef[1]===1)
       ?('<i>'+it.v+'</i> ＝ '+fmtRat(rat(it.d))+(rat(it.b)[0]!==0?(' '+(rat(it.b)[0]<0?'＋':'−')+' '+fmtRat([Math.abs(rat(it.b)[0]),rat(it.b)[1]])):'')+' ＝ ＿＿＿，把右邊算出來。')
       :(fmtSide(built.coef,[0,1],it.v)+' ＝ '+fmtRat(built.rhs)+'，等號兩邊同時除以 '+fmtRat(built.coef)+'，<i>'+it.v+'</i>＝＿＿＿。');
@@ -1960,7 +2050,7 @@ function simUpdateProgress(){
      '路線：移項變號→合併→係數化 1→驗算。',
      semi]}
    else if(it.type==='frac1'){built=frac1Steps(it.den,it.rhs);ans=built.ans;
-    title=title||('解方程式（'+it.ref+' 類似）');
+    title=title||'解方程式';
     var denS=String(it.den).replace('-','−'),rhsS=String(it.rhs).replace('-','−');
     hints=['分母 '+denS+' 代表 '+X+' 被除以 '+denS+'，先圈出分母。',
      '路線：等號兩邊同時乘以 '+denS+'，每一邊都乘。',
@@ -1974,9 +2064,9 @@ function simUpdateProgress(){
     var q=it.q||('解下列一元一次方程式：<span class="eq">'+built.steps[0].eq+'</span>，<i>'+(it.v||'x')+'</i>＝＿＿＿');
     var wrong={};if(ans[0]!==0)wrong[ansStr([-ans[0],ans[1]])]='符號錯了：檢查移項變號與除以負數，答案的正負號再想一次。';
     quizHtml=fill(q,[ansStr(ans),ansStr(ans).replace('-','−')],
-     '答對了！答案是 '+fmtRat(ans)+'。點下面「看影片」看完整逐步說明。',wrong,'填答案（分數用斜線輸入）')}
+     '✓ '+fmtRat(ans)+'。',wrong,'填答案')}
    div.innerHTML='<div class="sim-head"><span class="sim-lvl '+(it.lvl==='中'?'mid':'easy')+'">'+it.lvl+'</span>'
-    +'<span class="sim-ref">類似題練習・對應'+it.ref+'</span><b>'+title+'</b>'
+    +'<b>類似題・'+it.lvl+'</b>'
     +'<span class="tonly blue">教師答案：'+(it.type==='mcq'?it.opts[it.correct]:fmtRat(ans))+'</span></div>'
     +quizHtml+ladder(hints)
     +gatedPlayer('類似題（'+it.lvl+'・'+it.ref+'）'+title,built.steps);
@@ -1993,7 +2083,7 @@ function simUpdateProgress(){
     function check(){var v=inp.value.trim().replace(/\s/g,'').replace('−','-');
      var ok=d.accept.some(function(a){return v===String(a).replace('−','-')});
      fb.className='fb '+(ok?'ok':'no');
-     fb.innerHTML=(ok?'✓ ':'✗ ')+(ok?d.ok:(d.wrong[v]||d.wrong[inp.value.trim()]||'再想一想：打開三層提示，或點下面「看影片」看逐步說明後再重答。'));
+     fb.innerHTML=(ok?'✓ ':'✗ ')+shortFb(ok?d.ok:(d.wrong[v]||d.wrong[inp.value.trim()]||'看提示，再試。'));
      if(ok){simDone[it._id]=1;delete simWrong[it._id]}else simWrong[it._id]=1;
      div.querySelectorAll('.gated').forEach(function(g){g.classList.add('unlocked')});
      simUpdateProgress()}
@@ -2002,7 +2092,7 @@ function simUpdateProgress(){
    div.querySelectorAll('[data-ladder]').forEach(function(el){
     var steps=el.querySelectorAll('.step'),btn=el.querySelector('.open-hint'),n=0;
     btn.onclick=function(){if(n<steps.length){steps[n].classList.add('open');n++;
-     btn.textContent=n<steps.length?'💡 再給一點提示（第 '+(n+1)+' 層）':'提示已全部打開，試著自己完成！';
+     btn.textContent=n<steps.length?'💡 提示 '+(n+1):'提示全開';
      if(n>=steps.length)btn.disabled=true}}});
   });
   var stuckEl=sec.querySelector('.stuck');
@@ -2185,40 +2275,188 @@ body.teacher .ask-mis-tag{display:inline-block}
  #vidAsk{max-height:56%}.drag-chip{left:6%}.drag-chip.flipped{right:6%}}
 @media(prefers-reduced-motion:reduce){.ask-card{animation:none}}
 </style>
+<style>
+/* ===== 影片播放器：近全螢幕＋一次一個焦點（降低認知負荷） =====
+   畫面只留三區：細標題列／主舞台／控制列。
+   路線圖、圖例、章節、字幕稿、提示、結構標記預設全收起，進「⋯ 更多」。 */
+#vidModal{padding:0;background:#0b1a24}
+#vidPanel{width:96vw;height:94dvh;max-height:94dvh;display:flex;flex-direction:column;
+ overflow:hidden;padding:0;border-radius:16px;position:relative}
+#vidPanel:fullscreen{width:100%;height:100%;max-height:none;border-radius:0}
+#vidHead{flex:none;margin:0;padding:8px 18px;border-bottom:1px solid #1d3a4d;gap:12px}
+#vidTitle{font-size:clamp(15px,2.2vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#vidHead button{padding:2px 14px;min-height:38px}
+#vidStageWrap{flex:1;min-height:0;width:100%;margin:0;display:flex}
+#vidStage{flex:1;height:auto;aspect-ratio:auto;border-radius:0;background:#fff;
+ padding:16px clamp(16px,4vw,56px) 10px;gap:8px}
+#vidPanel.asking #vidStage{height:auto}
+#vidRoute{display:none;flex:none;max-width:880px;margin:0 auto;width:100%}
+#vidPanel.show-route #vidRoute{display:block}
+#vidBoard{max-width:880px;margin:0 auto;width:100%;gap:2px;padding:2px 2px 10px}
+/* 一次一個焦點：舊步驟退成淡小字，當前一步大字 */
+#vidBoard .brow{border:none;background:transparent;border-radius:12px;padding:7px 14px;opacity:1}
+#vidBoard .brow.done{opacity:.42}
+#vidBoard .brow .beq{font-size:clamp(17px,2.4vw,22px);line-height:1.55;letter-spacing:.02em}
+#vidBoard .brow.now{background:#fff5fa;opacity:1;padding:16px 18px 18px;animation:vidFocus .45s ease}
+#vidBoard .brow.now .beq{font-size:clamp(30px,5vw,46px);line-height:1.5}
+#vidBoard .brow.sumrow.now{background:#f2fbee}
+@keyframes vidFocus{from{opacity:.25;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 徽章／階段標籤／結構標記／圖例：預設全拿掉 */
+#vidBoard .brow-head{display:none}
+#vidPanel .struct{display:none}
+#vidPanel.show-struct .brow.now .struct{display:flex}
+#vidBoard .brow.done .diag{display:none}
+#vidBoard .diag{border:none;background:transparent;margin-top:10px;padding:2px;
+ animation:vidDiag .5s ease .55s both}
+@keyframes vidDiag{from{opacity:0}to{opacity:1}}
+#vidBoard .diag .cap{display:none} /* 圖解不再加一句說明與字幕重複 */
+/* 顏色克制：未知數一色（藍字、無框）、當前變化一色（粉） */
+#vidBoard .brow i{background:none;border:none;color:#0878ad;padding:0}
+#vidBoard .brow.done .hl,#vidBoard .brow.done .hlg,#vidBoard .brow.done .hlb{background:transparent;border-color:transparent}
+#vidBoard .brow.done .subst-val{background:transparent;border-color:transparent;color:inherit;padding:0}
+#vidBoard .brow.done .op-wrap{background:transparent;border-color:transparent;animation:none}
+#vidBoard .brow.done .op-lab{display:none}
+#vidBoard .brow.done .op-add{background:transparent;border-color:transparent;color:inherit}
+/* 原題：第一幕大字，之後縮成上方一行小字 */
+#vidBoard .brow.qrow{position:sticky;top:0;z-index:2;background:#fff;border:none;
+ border-bottom:1px solid #e3f0f7;border-radius:0;box-shadow:none;opacity:1}
+#vidBoard .brow.qrow.now{background:#fff;padding:14px;box-shadow:none}
+#vidBoard .brow.qrow.now .orig-q{font-size:clamp(26px,4.4vw,40px);line-height:1.6}
+#vidBoard .brow.qrow.done{max-height:none;overflow:visible;padding:6px 14px}
+#vidBoard .brow.qrow.done .orig-label,#vidBoard .brow.qrow.done .orig-note,
+#vidBoard .brow.qrow.done .orig-opts{display:none}
+#vidBoard .brow.qrow.done .beq{font-size:16px}
+#vidBoard .brow.qrow.done .orig-q{display:block;font-size:16px;font-weight:600;color:#5b7d90;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vidBoard .brow.qrow.done .orig-q br{display:none}
+/* 提問紀錄列與提問卡重複，影片裡不顯示 */
+#vidBoard .brow.askrow{display:none}
+/* 字幕：只留當前一句 */
+#vidSub{flex:none;max-width:880px;margin:0 auto;width:100%;background:transparent;color:#37474f;
+ border-top:1px solid #edf3f7;border-radius:0;font-size:clamp(17px,2.6vw,22px);
+ line-height:1.6;padding:10px 8px 4px;max-height:none;overflow:visible;text-align:center}
+/* 提問時畫面更空：步驟區淡化，只剩問題＋選項 */
+#vidPanel.asking #vidBoard{flex:0 1 auto;max-height:34%}
+#vidPanel.asking #vidBoard .brow:not(.qrow){opacity:.3}
+#vidPanel.asking #vidAsk{margin:auto 0}
+#vidBoard .orig-label{display:none} /* 出處已在標題列，不重複 */
+#vidControls .seek-mark{min-height:0;width:22px;height:22px;padding:0;top:-7px}
+#vidPanel.asking #vidSub{display:none!important}
+#vidAsk{flex:none;max-height:none;overflow:visible;width:100%}
+#vidAsk .ask-card{border:none;box-shadow:none;background:transparent;animation:none;
+ padding:10px 4px 4px;max-width:880px;margin:0 auto}
+.ask-head{display:none} /* 提問不堆徽章/計數/標籤 */
+#vidAsk .ask-q{font-size:clamp(22px,3.8vw,32px);line-height:1.6;text-align:center}
+#vidAsk .ask-opts{gap:12px;margin-top:18px}
+#vidAsk .ask-opt{min-height:64px;font-size:clamp(18px,2.8vw,24px);justify-content:center;padding:12px 18px}
+#vidAsk .ask-fb{font-size:clamp(16px,2.5vw,20px);text-align:center}
+#vidAsk .ask-actions{justify-content:center}
+#vidAsk .ask-continue{margin-left:0}
+/* 控制列：一條 */
+#vidControls{flex:none;flex-wrap:nowrap;gap:8px;margin:0;
+ padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#vidControls button{min-height:46px;padding:4px 16px;white-space:nowrap}
+#vidPlay{min-width:104px;font-size:1.05em}
+#vidSeekWrap{flex:1 1 auto;min-width:40px}
+#vidSeek{min-width:0;width:100%}
+#vidTime{font-size:.95em;min-width:52px;text-align:center}
+#vidSpeeds button{padding:4px 12px}
+/* 更多選單：其餘功能全收在這裡，預設不顯示 */
+#vidMore{display:none;position:absolute;right:12px;bottom:78px;z-index:6;
+ width:min(580px,94vw);max-height:72dvh;overflow:auto;background:#162f40;
+ border:1px solid #3d6a86;border-radius:14px;padding:14px 16px;
+ box-shadow:0 14px 44px rgba(0,0,0,.5)}
+#vidMore.open{display:block}
+#vidMore .more-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+#vidMore button{background:#1d3a4d;color:#fff;border-color:#3d6a86;padding:3px 14px}
+#vidMore button.on{background:#29a7df;border-color:#29a7df}
+#vidMore #vidScaffold{justify-content:flex-start;margin:0 0 6px}
+#vidMore #vidLegend{text-align:left;margin:4px 0 8px}
+#vidMore #vidChapters{justify-content:flex-start;margin:6px 0}
+#vidMore #vidTranscript{margin-top:8px}
+#vidMore #vidNote{text-align:left}
+/* 頁內步驟播放器同步簡化：舊步驟淡化、圖解只留當前、結構標記關閉 */
+.player .struct{display:none}
+.player .brow.done{opacity:.5}
+.player .brow.done .diag{display:none}
+.player .brow.done .subst-val{background:transparent;border-color:transparent;color:inherit;padding:0}
+.player .routebox{display:none}
+@media(max-width:640px){
+ #vidPanel{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ #vidStage{padding:10px 12px 8px;height:auto}
+ #vidBoard .brow.now{padding:12px 10px 14px}
+ #vidBoard .brow.now .beq{font-size:clamp(27px,8vw,36px)}
+ #vidBoard .brow.qrow.now .orig-q{font-size:clamp(23px,7vw,30px)}
+ #vidControls{gap:4px;padding-left:8px;padding-right:8px}
+ #vidControls button{padding:4px 7px;min-height:44px}
+ #vidPlay{min-width:78px}
+ #vidSeekWrap{min-width:28px}
+ #vidTime{display:none} /* 手機控制列只留必要按鈕，步數看進度條 */
+ #vidMoreBtn .more-txt{display:none}
+ #vidAsk .ask-opts{grid-template-columns:1fr}
+ #vidMore{right:8px;bottom:74px}}
+/* 讀者不動，畫面不跳：穩定高度＋覆蓋式提問＋捲動不外溢 */
+#vidPanel{height:94svh;max-height:94svh}
+#vidModal,#vidCatalog,#catPanel,#vidBoard,#vidAsk{overscroll-behavior:contain}
+body.vid-lock{overflow:hidden}
+#vidSub{height:80px;overflow:hidden;align-items:center;justify-content:center}
+#vidAsk{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(255,255,255,.98);
+ border-top:1px solid #e3f0f7;box-shadow:0 -14px 36px rgba(8,60,90,.16);
+ padding:10px clamp(12px,4vw,48px) 16px;max-height:74%;overflow-y:auto}
+#vidPanel.asking #vidBoard{flex:1;max-height:none}
+#vidPaused{position:absolute;top:12px;right:14px;z-index:2;display:none;
+ background:#10222f;color:#fff;border-radius:999px;padding:5px 16px;font-weight:800;font-size:15px}
+#vidBoard .op-wrap{border-color:#90a4ae;background:#f7fafc;animation:none}
+#vidBoard .op-lab{background:#546e7a}
+#vidBoard .op-wrap.const{border-color:#e65100;background:#fff3e0}
+#vidBoard .op-wrap.const .op-lab{background:#e65100}
+@media(max-width:640px){#vidPanel{height:100svh;max-height:100svh}#vidSub{height:92px}}
+@media(prefers-reduced-motion:reduce){
+ #vidBoard .brow.now,#vidBoard .diag{animation:none}}
+</style>
 <div id="vidModal" role="dialog" aria-modal="true" aria-label="影片播放器"><div id="vidPanel">
-<div id="vidHead"><span id="vidTitle"></span><button id="vidFs" title="全螢幕">⛶ 全螢幕</button><button id="vidClose" title="關閉影片">✕ 關閉</button></div>
+<div id="vidHead"><span id="vidTitle"></span><button id="vidClose" title="關閉" aria-label="關閉">✕</button></div>
 <div id="vidStageWrap"><div id="vidStage">
-<div id="vidRoute"></div><div id="vidBoard" tabindex="0" aria-label="累積步驟黑板（可往上捲回看）"></div>
+<div id="vidPaused">已暫停</div><div id="vidRoute"></div><div id="vidBoard" tabindex="0" aria-label="累積步驟黑板（可往上捲回看）"></div>
 <div id="vidAsk" aria-label="迷思提問（答完再繼續播放）"></div>
 <div id="vidSub"></div>
-<div id="vidGate"><div class="big">⏸ 先看原題，想一想</div><div id="vidGateQ"></div><p>先看清楚上面的原題，自己作答或打開提示想一想，再開始播放步驟，學得更牢。</p>
-<div><button id="vidGateGo" class="primary" style="font-size:1.05em">我已作答，開始播放 ▶</button>
-<button id="vidGateBack">回去作答</button></div></div>
+<div id="vidGate"><div class="big">⏸ 想一想</div><div id="vidGateQ"></div>
+<div><button id="vidGateGo" class="primary" style="font-size:1.05em">播放 ▶</button>
+<button id="vidGateBack">作答</button></div></div>
 </div></div>
-<div id="vidScaffold"><span class="level" id="vidLevel"></span>
-<button type="button" data-hint="0">提示1 看圖圈關鍵</button>
-<button type="button" data-hint="1">提示2 路線下一步</button>
-<button type="button" data-hint="2">提示3 半成品關鍵</button>
-<button type="button" id="vidAskToggle" title="教師模式：關閉後純播放，不停下來提問">❓ 互動提問：開</button>
-<span id="vidKey"></span></div>
-<div id="vidLegend">圖例：<span class="st-chip st-x">藍框 未知數</span> <span class="st-chip st-num">橘框 常數</span> <span class="st-chip st-change">粉紅 這一步變動</span> 圓框是代入的數字（每個值一色，與教師紅字答案不同，圓框底色可分辨）</div>
-<div id="vidChapters"></div>
 <div id="vidControls">
-<button id="vidPrev" title="上一步">⏮ 上一步</button>
+<button id="vidPrev" title="上一步" aria-label="上一步">⏮</button>
 <button id="vidPlay">▶ 播放</button>
-<button id="vidNext" title="下一步">下一步 ⏭</button>
-<button id="vidReplay" title="重播">↺ 重播</button>
+<button id="vidNext" title="下一步" aria-label="下一步">⏭</button>
 <span id="vidSeekWrap"><input type="range" id="vidSeek" min="0" max="100" step="1" value="0" aria-label="影片進度（拖曳跳步，？是迷思提問點）"></span>
 <span id="vidTime"></span>
-<span class="vid-group"><span class="lab">倍速</span><span id="vidSpeeds"></span></span>
+<span id="vidSpeeds"></span>
+<button id="vidFs" title="全螢幕" aria-label="全螢幕">⛶</button>
+<button id="vidMoreBtn" title="更多功能" aria-haspopup="true" aria-expanded="false" aria-label="更多功能">⋯<span class="more-txt"> 更多</span></button>
+</div>
+<div id="vidMore" aria-label="更多功能">
+<div class="more-row">
+<button id="vidReplay" title="重播">↺ 重播</button>
 <button id="vidMute" title="靜音開關">🔊 旁白</button>
 <button id="vidSubBtn" class="on" title="字幕開關">字幕</button>
+<button type="button" id="vidAskToggle" title="互動提問開關">❓ 提問：開</button>
+<button type="button" id="vidRouteToggle">路線圖</button>
+<button type="button" id="vidStructToggle">結構標記</button>
 </div>
+<div id="vidScaffold"><span class="level" id="vidLevel"></span>
+<button type="button" data-hint="0">提示 1</button>
+<button type="button" data-hint="1">提示 2</button>
+<button type="button" data-hint="2">提示 3</button>
+<span id="vidKey"></span></div>
+<div id="vidLegend"><span class="st-chip st-x">藍 未知數</span> <span class="st-chip st-change">粉 變動</span></div>
+<div id="vidSource" style="color:#9fd3ef;font-size:.88em;margin:4px 0"></div>
+<div id="vidChapters"></div>
 <div id="vidTranscript" aria-label="字幕稿（點任一句跳到該步）"></div>
 <div id="vidNote"></div>
+</div>
 </div></div>
 <div id="vidCatalog" role="dialog" aria-modal="true" aria-label="影片目錄"><div id="catPanel">
-<h2>🎬 影片目錄</h2><div id="catCount"></div><div id="catList"></div>
+<h2>🎬 影片</h2><div id="catCount"></div><div id="catList"></div>
 <button onclick="document.getElementById('vidCatalog').classList.remove('open')" style="margin-top:14px">關閉</button>
 </div></div>
 <script>
@@ -2256,14 +2494,14 @@ function speakText(html){return speechifyText(htmlToText(html,true))}
 function dispText(html){return htmlToText(html,false)}
 function summaryFor(title,steps){
  var corpus=title+' '+steps.map(function(s){return dispText(s.say)}).join(' ');
- if(/一元一次|次數/.test(corpus)&&/判斷|沒有等號|三條件/.test(corpus))return '總結：一元一次方程式要同時符合三個條件：只有一個未知數、未知數的次數是 1、而且有等號。';
- if(/去分母|分母|最小公倍數/.test(corpus))return '總結：有分母先去分母，兩邊同乘最小公倍數，每一項都要乘；再移項、合併，最後代入原式驗算。';
- if(/括號|分配律/.test(corpus))return '總結：有括號先去括號，分配律要乘到每一項，負號也要乘進去；再移項變號、代入驗算。';
- if(/天平|等量/.test(corpus))return '總結：等號兩邊做相同的事，天平保持平衡，等號就繼續成立；同除以零不可以。';
- if(/移項|變號/.test(corpus))return '總結：含未知數的項移一邊、常數移另一邊，跨過等號記得變號；最後代入原方程式驗算。';
- if(/列式|設.*元|設未知數/.test(corpus))return '總結：先設未知數並寫明意義與單位，再照文字順序把等式列出來。';
- if(/代入|是不是解|是解/.test(corpus))return '總結：把數值代入原方程式，左右兩邊相等，才是方程式的解。';
- return '總結：一步一步來，每一步都想清楚為什麼，最後代入原式驗算。'}
+ if(/一元一次|次數/.test(corpus)&&/判斷|沒有等號|三條件/.test(corpus))return '一元、一次、有等號。';
+ if(/去分母|分母|最小公倍數/.test(corpus))return '去分母：每一項都乘。移項、合併、驗算。';
+ if(/括號|分配律/.test(corpus))return '去括號：乘到每一項。移項變號、驗算。';
+ if(/天平|等量/.test(corpus))return '兩邊同做，等號成立。除數不為 0。';
+ if(/移項|變號/.test(corpus))return '移項變號，代回原式驗算。';
+ if(/列式|設.*元|設未知數/.test(corpus))return '設未知數，照文字順序列式。';
+ if(/代入|是不是解|是解/.test(corpus))return '代回原式，兩邊相等才是解。';
+ return '代回原式驗算。'}
 /* ---- 原題擷取：每支影片第一幕先完整列出原題，再進第一步 ---- */
 function cleanOrigClone(node){var c=node.cloneNode(true);
  c.querySelectorAll('.vid-btn,.fb,.ans,.tonly,.reveal,.lock,input,button.check').forEach(function(x){x.remove()});
@@ -2280,7 +2518,7 @@ function quizOrigParts(quiz){
  return {html:html,stemText:plainText(stemHtml)}}
 var origQuizIdx={};
 function findOrigForPlayer(el,title,steps,page){
- var label='課本 p.'+page+'・'+title,sec=el.closest('.page');
+ var label=shortTitle(title),sec=el.closest('.page');
  var sim=el.closest('.similar');
  if(sim){var sq=sim.querySelector('.quiz');
   if(sq){var sp=quizOrigParts(sq);return origWrap(label,sp.html,sp.stemText)}}
@@ -2292,7 +2530,7 @@ function findOrigForPlayer(el,title,steps,page){
   var n=parseInt(title.replace(/\D+/g,''),10)||1;
   var rows=sec.querySelectorAll('table tr'),row=rows[n];
   if(row&&row.children[0]){var cell=cleanOrigClone(row.children[0]).innerHTML;
-   return origWrap(label,'文字敘述：'+cell+'<div class="orig-note">把文字敘述列成一元一次方程式。</div>',plainText(cell))}}
+   return origWrap(label,cell+'<div class="orig-note">列成方程式。</div>',plainText(cell))}}
  if(sec&&title==='天平實驗'){
   var lab=sec.querySelector('[data-balance-lab]');
   if(lab){var lh=lab.querySelector('b').outerHTML+lab.querySelector('p').outerHTML;
@@ -2303,7 +2541,7 @@ function findOrigForPlayer(el,title,steps,page){
   var grid='<div class="puzzle">'+layout.map(function(c){
     return '<div class="cell'+(c==='□'?' fill':'')+'">'+c+'</div>'}).join('')+'</div>';
   var ph=hb?hb.querySelector('p').outerHTML:'把數字 1、4、5、6、7 填入黃色格子，讓每一列、每一行算式都成立。';
-  var note='<div class="orig-note">可填的數字：1、4、5、6、7（黃色 □ 是要填的格子）</div>';
+  var note='<div class="orig-note">填 1、4、5、6、7</div>';
   return origWrap(label,ph+grid+note,plainText(ph),ph+note,ph+note)}
  if(sec&&title==='挑戰挑錯題'){
   var err=sec.querySelector('[data-errfind]'),grid2=err?err.closest('.grid2'):null;
@@ -2313,10 +2551,10 @@ function findOrigForPlayer(el,title,steps,page){
    gc2.querySelectorAll('.errline').forEach(function(b){
     var d=document.createElement('div');d.className='orig-line eq';d.innerHTML=b.innerHTML;b.replaceWith(d)});
    var xiaoYan=gc2.querySelectorAll('.hintbox .eq');
-   var narr=introHtml+'小翊的過程：'+[].map.call(gc2.querySelectorAll('.orig-line'),function(d){return d.innerHTML}).join('。')
-     +'。小妍的過程：'+(xiaoYan.length?xiaoYan[xiaoYan.length-1].innerHTML:'');
+   var narr=introHtml+'小翊：'+[].map.call(gc2.querySelectorAll('.orig-line'),function(d){return d.innerHTML}).join('。')
+     +'。小妍：'+(xiaoYan.length?xiaoYan[xiaoYan.length-1].innerHTML:'');
    return origWrap(label,introHtml+gc2.outerHTML,plainText(introHtml),
-    introHtml+'<div>小翊和小妍的原過程如畫面所示，先自己找找看小翊錯在哪一步。</div>',narr)}}
+    introHtml+'<div>小翊錯在哪一步？</div>',narr)}}
  if(sec&&el.classList.contains('gated')){
   /* 逐題動畫與同頁作答題同序對應（隨堂／檢核／評量／判斷） */
   var cands=[].filter.call(sec.querySelectorAll('.quiz'),function(q){
@@ -2331,7 +2569,7 @@ function findOrigForPlayer(el,title,steps,page){
   if(qbar)break;sib=sib.previousElementSibling}
  if(qbar){var qh=cleanOrigClone(qbar).innerHTML;
   var sub=title.match(/（(\d)）/);
-  if(sub)qh+='<div class="orig-note">本支影片看'+'⑴⑵⑶'[+sub[1]-1]+'這一小題。</div>';
+  if(sub)qh+='<div class="orig-note">看 '+'⑴⑵⑶'[+sub[1]-1]+'</div>';
   return origWrap(label,qh,plainText(qbar.innerHTML))}
  if(para)return origWrap(label,cleanOrigClone(para).innerHTML,plainText(para.innerHTML));
  var fb=steps[0]&&steps[0].eq?steps[0].eq:title;
@@ -2347,32 +2585,23 @@ function buildVideoSteps(video){
   if(firstNorm.length>=3&&stemNorm.indexOf(firstNorm)>=0
      &&(firstNorm.indexOf('＝')>=0||firstNorm===stemNorm))
    dropped=vsteps.shift()}
- var dropSay=dropped?String(dropped.say||'').replace(/⚠\s*/g,''):'';
+ var dropSay=dropped?shortSay(String(dropped.say||'').replace(/⚠\s*/g,'')):'';
  var content=[{eq:orig.html,
-   say:orig.sayHtml+(dropSay?'<br>先看清楚：'+dropSay:''),
+   say:orig.sayHtml+(dropSay?'<br>'+dropSay:''),
    anim:'pop',kind:'原題',orig:true,
-   narr:'原題。'+speakText(orig.narrHtml)+'。先看清楚題目，圈出已知和未知，想一想這題要用什麼方法。'
-     +(dropSay?speakText(dropSay):'')}];
+   narr:speakText(orig.narrHtml)+(dropSay?'。'+speakText(dropSay):'')}];
  vsteps.forEach(function(s,i){
   var mis=String(s.say||'').indexOf('⚠')>=0;
-  var eqSpeech=speakText(s.eq),saySpeech=speakText(s.say);
-  content.push({eq:s.eq,say:s.say,anim:s.anim,chip:s.chip,kind:mis?'迷思提醒':'第 '+(i+1)+' 步',mis:mis,
-   narr:(mis?'迷思提醒。':'')+(eqSpeech?eqSpeech+'。':'')+saySpeech})});
- var sum=summaryFor(video.title,vsteps);
- content.push({eq:'一句總結',say:sum,anim:'check',kind:'總結',narr:sum});
+  var sayShort=shortSay(s.say),saySpeech=speakText(sayShort);
+  var narr=plainText(sayShort).length<6?(speakText(s.eq)+'。'+saySpeech):saySpeech;
+  content.push({eq:s.eq,say:sayShort,anim:s.anim,chip:s.chip,inserted:s.inserted,
+   kind:(i+1)+' '+stageLabel(s,''),mis:mis,narr:narr})});
+ var sum=summaryFor(video.fullTitle||video.title,vsteps);
+ content.push({eq:'總結',say:sum,anim:'check',kind:'總結',narr:sum});
  var infos=substInfoForSteps(content);
- content.forEach(function(st,j){st.subst=infos[j];
-  var cue='';
-  if(st.subst&&/代入|驗算|代回/.test(plainText(st.eq)+' '+plainText(st.say)))
-   cue+='把'+st.subst.colorName+'圓框的 '+st.subst.value+' 代進去。';
-  if(st.anim==='fly')cue+='看粉紅色這一項，沿著弧線跨過等號變號。';
-  else if(st.anim==='expand')cue+='看長條圖，括號外的數乘到每一項。';
-  else if(st.anim==='denom')cue+='看圖逐項點名，每一項都要乘，常數項也不能漏。';
-  else if(st.anim&&st.anim.indexOf('bal')===0)cue+='看天平，兩邊做相同的事。';
-  else if(st.anim==='check')cue+='看數線和左右兩邊。';
-  if(cue)st.narr=cue+st.narr});
+ content.forEach(function(st,j){st.subst=infos[j]});
  /* 互動式影片：安插迷思提問（原題後、關鍵步前、結尾驗算），播到自動暫停等學生作答 */
- var asks=makeAsks(vsteps,{title:video.title,stemText:orig.stemText,quizOpts:video.quizOpts,
+ var asks=makeAsks(vsteps,{title:video.fullTitle||video.title,stemText:orig.stemText,quizOpts:video.quizOpts,
   firstEq:dropped?dropped.eq:(vsteps[0]&&vsteps[0].eq)});
  var steps=[content[0]];
  asks.filter(function(a){return a.pos===0}).forEach(function(a){steps.push(askStep(a))});
@@ -2383,22 +2612,24 @@ function buildVideoSteps(video){
  steps.asks=asks;
  return steps;
  function askStep(a){
-  return {eq:a.q,say:a.q,anim:'pop',kind:'❓ 迷思問題',ask:a,chip:a.type,routeIdx:a.route,
-   narr:'迷思問題。'+speakText(a.q)+'先想一想，選出正確做法。'}}}
+  return {eq:a.q,say:a.q,anim:'pop',kind:'❓',ask:a,chip:a.type,routeIdx:a.route,
+   narr:speakText(a.q)}}}
 /* ---- 收集每一題的影片 ---- */
 var VIDEOS=[];
 function pageNoOf(el){var sec=el.closest('.page');return sec?sec.dataset.no:'?'}
-function playerTitle(el){var b=el.querySelector('b');var t=b?b.textContent:'';
- return t.replace(/^🎬\s*逐題小動畫：/,'').replace(/^▶\s*一步一步看：/,'').trim()}
+function playerTitle(el){if(el.dataset.fulltitle)return el.dataset.fulltitle;
+ var b=el.querySelector('b');var t=b?b.textContent:'';
+ return t.replace(/^🎬\s*/,'').replace(/^▶\s*/,'').trim()}
 document.querySelectorAll('[data-player]').forEach(function(el){
- var v={title:playerTitle(el),steps:PLAYERS[el.dataset.player]||[],page:pageNoOf(el),el:el,kind:'player'};
+ var v={fullTitle:playerTitle(el),steps:PLAYERS[el.dataset.player]||[],page:pageNoOf(el),el:el,kind:'player'};
+ v.title=shortTitle(v.fullTitle);
  if(v.steps[0]&&v.steps[0].eq)v.titleHtml=v.steps[0].eq;
- v.orig=findOrigForPlayer(el,v.title,v.steps,v.page);
+ v.orig=findOrigForPlayer(el,v.fullTitle,v.steps,v.page);
  v.locked=function(){return el.classList.contains('gated')&&!el.classList.contains('unlocked')&&!document.body.classList.contains('teacher')};
  v.unlock=function(){el.classList.add('unlocked')};
  VIDEOS.push(v);
  var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';
- btn.textContent='▶ 看影片';btn.title='播放這一題的講解（旁白＋字幕）';
+ btn.textContent='▶ 看影片';btn.title='播放';
  btn.onclick=function(){openVideo(v)};
  var head=el.querySelector('b');if(head&&head.nextSibling)el.insertBefore(btn,head.nextSibling);else el.insertBefore(btn,el.firstChild)});
 /* 迷思卡快速檢查、代入表格：由題目回饋組成的影片 */
@@ -2406,15 +2637,16 @@ function quizVideo(quiz,titlePrefix){
  var feed=FEED[quiz.dataset.feed]||[],correct=+quiz.dataset.correct;
  var qEl=quiz.querySelector('div');var qHtml=qEl?qEl.innerHTML:'';
  var opts=[].map.call(quiz.querySelectorAll('.opts button'),function(b){return b.innerHTML});
- var steps=[{eq:qHtml,say:'先想一想，哪一個選項正確？不要急著看答案。',anim:'pop'}];
+ var steps=[{eq:qHtml,say:'哪個正確？',anim:'pop'}];
  opts.forEach(function(o,i){steps.push({eq:o,anim:i===correct?'check':'pop',
   say:(i===correct?'':'⚠ ')+dispText(feed[i]||'')})});
- steps.push({eq:'正確答案：'+(opts[correct]||''),say:dispText(feed[correct]||''),anim:'check'});
+ steps.push({eq:'答案：'+(opts[correct]||''),say:dispText(feed[correct]||''),anim:'check'});
  var qp=quizOrigParts(quiz);
- return {title:titlePrefix+speakText(qHtml).replace(/^快速自我檢查，/,'').slice(0,42),
+ var fullT=titlePrefix+speakText(qHtml).slice(0,42);
+ return {title:shortTitle(fullT),fullTitle:fullT,
   titleHtml:qHtml,steps:steps,page:pageNoOf(quiz),el:quiz,kind:'quiz',
   quizOpts:{opts:opts,correct:correct,feed:feed.map(function(f){return dispText(f||'')})},
-  orig:origWrap('課本 p.'+pageNoOf(quiz)+'・'+(titlePrefix?'迷思快速檢查':'選擇題'),qp.html,qp.stemText),
+  orig:origWrap(titlePrefix?'迷思檢查':'選擇題',qp.html,qp.stemText),
   locked:function(){return !quiz.dataset.answered&&!document.body.classList.contains('teacher')},
   unlock:function(){quiz.dataset.answered='1'}}}
 document.querySelectorAll('.quiz[data-mcq]').forEach(function(quiz){
@@ -2424,7 +2656,7 @@ document.querySelectorAll('.quiz[data-mcq]').forEach(function(quiz){
   var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
   btn.onclick=function(){openVideo(v)};quiz.insertBefore(btn,quiz.firstChild)}});
 document.querySelectorAll('[data-subst]').forEach(function(el){
- var v={title:'代入找解：3x＋5＝14',steps:[
+ var v={title:'代入找解',fullTitle:'代入找解：3x＋5＝14',steps:[
   {eq:'3'+X+'＋5 ＝ 14',say:'要找哪個 '+X+' 能讓等號成立，就把候選的數一個一個代入左邊。',anim:'bal'},
   {eq:'代入 '+X+'＝1：3×1＋5＝8',say:'左邊 8，不等於 14，所以 '+X+'＝1 不是解。',anim:'pop'},
   {eq:'代入 '+X+'＝2：3×2＋5＝11',say:'左邊 11，還是不等於 14，'+X+'＝2 也不是解。',anim:'pop'},
@@ -2435,9 +2667,9 @@ document.querySelectorAll('[data-subst]').forEach(function(el){
  var introP=el.previousElementSibling;
  var introHtml=(introP&&introP.tagName==='P')?cleanOrigClone(introP).innerHTML
    :'方程式 <span class="eq">3'+X+'＋5＝14</span>，把 '+X+'＝1、2、3 分別代入左邊算算看，哪一個能讓等號成立？';
- var cand='候選的數：'+X+'＝<span class="subst-val subst-c0">1</span>、'
-   +X+'＝<span class="subst-val subst-c1">2</span>、'+X+'＝<span class="subst-val subst-c2">3</span>（各用一色）';
- v.orig=origWrap('課本 p.'+v.page+'・代入找解',introHtml+'<div class="orig-note">'+cand+'</div>',
+ var cand=X+'＝<span class="subst-val subst-c0">1</span>、'
+   +X+'＝<span class="subst-val subst-c1">2</span>、'+X+'＝<span class="subst-val subst-c2">3</span>';
+ v.orig=origWrap('代入找解',introHtml+'<div class="orig-note">'+cand+'</div>',
    plainText(introHtml)+' 3x＋5＝14',introHtml+'<div>'+cand+'</div>',introHtml+'候選的數是 1、2、3。');
  VIDEOS.push(v);
  var wrap=document.createElement('div');wrap.className='widget-vid';
@@ -2454,10 +2686,10 @@ function matchVideo(quiz){
  if(!pool.length)return null;
  var qText=quiz.textContent,qBg=bigrams(qText),best=null,bestScore=-1;
  pool.forEach(function(v){
-  var corpus=v.title+' '+v.steps.map(function(s){return dispText(s.eq)+' '+dispText(s.say)}).join(' ');
+  var corpus=(v.fullTitle||v.title)+' '+v.steps.map(function(s){return dispText(s.eq)+' '+dispText(s.say)}).join(' ');
   var cBg=bigrams(corpus),score=0;
   Object.keys(qBg).forEach(function(k){if(cBg[k])score++});
-  if(normTok(corpus).indexOf(normTok(v.title))>=0&&normTok(qText).indexOf(normTok(v.title).slice(0,6))>=0)score+=6;
+  if(normTok(qText).indexOf(normTok(v.fullTitle||v.title).slice(0,6))>=0)score+=6;
   if(score>bestScore){bestScore=score;best=v}});
  return bestScore>=4?best:null}
 document.querySelectorAll('.quiz').forEach(function(quiz){
@@ -2465,7 +2697,7 @@ document.querySelectorAll('.quiz').forEach(function(quiz){
  if(quiz.querySelector(':scope > .vid-btn'))return;
  var v=matchVideo(quiz);
  var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
- btn.title='播放這一題的講解（旁白＋字幕）';
+ btn.title='播放';
  if(v){btn.onclick=function(){openVideo(v,
    function(){return v.locked()&&!quiz.dataset.answered},
    function(){quiz.dataset.answered='1';v.unlock()})}}
@@ -2476,7 +2708,7 @@ document.querySelectorAll('.quiz').forEach(function(quiz){
 document.querySelectorAll('table tr').forEach(function(tr){
  var cells=tr.querySelectorAll('td');if(cells.length<2)return;
  var page=pageNoOf(tr);
- var pool=VIDEOS.filter(function(v){return v.page===page&&/表格列/.test(v.title)});
+ var pool=VIDEOS.filter(function(v){return v.page===page&&/表格列/.test(v.fullTitle||v.title)});
  var idx=[].indexOf.call(tr.parentNode.querySelectorAll('tr'),tr)-1;
  var v=pool[idx];if(!v)return;
  var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
@@ -2484,7 +2716,7 @@ document.querySelectorAll('table tr').forEach(function(tr){
 [['[data-balance-lab]','天平實驗'],['[data-puzzle]','數謎'],['[data-errfind]','挑戰挑錯題']].forEach(function(pair){
  document.querySelectorAll(pair[0]).forEach(function(el){
   var page=pageNoOf(el);
-  var v=VIDEOS.filter(function(x){return x.page===page&&x.title.indexOf(pair[1])>=0})[0];if(!v)return;
+  var v=VIDEOS.filter(function(x){return x.page===page&&(x.fullTitle||x.title).indexOf(pair[1])>=0})[0];if(!v)return;
   var wrap=document.createElement('div');wrap.className='widget-vid';
   var btn=document.createElement('button');btn.className='vid-btn';btn.type='button';btn.textContent='▶ 看影片';
   btn.onclick=function(){openVideo(v,
@@ -2502,7 +2734,7 @@ document.addEventListener('click',function(e){
 (function(){
  var bar=document.getElementById('bar');
  var btn=document.createElement('button');btn.id='vidCatBtn';btn.type='button';
- btn.textContent='🎬 影片目錄（'+VIDEOS.length+' 題）';
+ btn.textContent='🎬 影片';
  var tocBtn=document.getElementById('tocBtn');
  bar.insertBefore(btn,tocBtn.nextSibling);
  var catCounted=false;
@@ -2510,17 +2742,17 @@ document.addEventListener('click',function(e){
   document.getElementById('vidCatalog').classList.add('open');
   if(!catCounted){catCounted=true;
    var total=0;VIDEOS.forEach(function(v){total+=(buildVideoSteps(v).asks||[]).length});
-   document.getElementById('catCount').innerHTML='全書共 <b>'+VIDEOS.length+'</b> 題有互動影片，'
-    +'共 <b>'+total+'</b> 個迷思提問點（平均每支 '+(Math.round(total/VIDEOS.length*10)/10)+' 題），'
-    +'點任一題直接播放：每支先完整列出原題，再一步一步累積講解（中文旁白＋字幕），途中會停下來問 <b>❓ 迷思問題</b>，答完才繼續。學生模式會先停在原題「想一想」，作答後再播放步驟；教師模式可關閉互動提問純播放。'}};
- document.getElementById('catCount').innerHTML='全書共 <b>'+VIDEOS.length+'</b> 題有互動影片，點任一題直接播放：每支先完整列出原題，再一步一步累積講解（中文旁白＋字幕），途中會停下來問 <b>❓ 迷思問題</b>，答完才繼續。學生模式會先停在原題「想一想」，作答後再播放步驟；教師模式可關閉互動提問純播放。';
+   document.getElementById('catCount').innerHTML='<b>'+VIDEOS.length+'</b> 題・<b>'+total+'</b> 提問，點一題播放。'}};
+ document.getElementById('catCount').innerHTML='<b>'+VIDEOS.length+'</b> 題，點一題播放。';
  var list=document.getElementById('catList'),lastPage=null,lastGroup=null;
  VIDEOS.forEach(function(v){
   var grp=v.el.closest('.similar')?'類似題練習':'課本題';
   if(v.page!==lastPage||grp!==lastGroup){lastPage=v.page;lastGroup=grp;var h=document.createElement('div');
-   h.className='cat-page';h.textContent='課本 p.'+v.page+'・'+grp;list.appendChild(h)}
+   h.className='cat-page';h.textContent='p.'+v.page+(grp==='類似題練習'?' 類似題':'');list.appendChild(h)}
   var b=document.createElement('button');b.type='button';
-  b.textContent='▶ '+v.title;
+  var dup=VIDEOS.filter(function(x){return x.page===v.page&&x.title===v.title}).length>1;
+  var snippet=dup?plainText((v.steps[0]&&v.steps[0].eq)||v.titleHtml||'').slice(0,18):'';
+  b.textContent='▶ '+v.title+(snippet?'・'+snippet:'');
   b.onclick=function(){document.getElementById('vidCatalog').classList.remove('open');openVideo(v)};
   list.appendChild(b)});
  document.getElementById('vidCatalog').addEventListener('click',function(e){
@@ -2528,7 +2760,7 @@ document.addEventListener('click',function(e){
 /* ---- 播放引擎 ---- */
 var vidModal=document.getElementById('vidModal'),vidPanel=document.getElementById('vidPanel');
 var V={video:null,steps:[],asks:[],i:0,playing:false,rate:1,muted:false,sub:true,hints:[true,true,true],holdScroll:false,cue:'',
- timer:null,safety:null,prog:null,gen:0,stepStart:0,elapsed:0,dur:3000,dragging:false,unlockFn:null};
+ timer:null,safety:null,prog:null,gen:0,advToken:0,stepStart:0,elapsed:0,dur:3000,dragging:false,unlockFn:null,pageY:null};
 function isTeacher(){return document.body.classList.contains('teacher')}
 function curAsk(){var st=V.steps[V.i];return st&&st.ask?st.ask:null}
 function askWaiting(){var a=curAsk();return a&&askOnGlobal()&&!(a._state&&a._state.done)}
@@ -2546,20 +2778,27 @@ function pickVoice(){if(!synth)return;var vs=synth.getVoices();
   ||vs.filter(function(v){return /^zh/i.test(v.lang)})[0]||null}
 if(synth){pickVoice();if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=pickVoice}
 function stepDur(st){var n=(st.narr||'').length;
- var d=Math.max(st.kind==='原題'?6500:3600,Math.min(st.kind==='原題'?20000:13500,n*300));
+ var d=Math.max(st.kind==='原題'?7000:4400,Math.min(st.kind==='原題'?22000:16000,n*340));
  if(st.mis)d+=1800;return d/V.rate}
+/* 推進只能由一個機制觸發：每個 token 只能被消費一次，
+   旁白 onend／onerror／備援計時誰先到誰推進，其餘自動失效 */
+function scheduleAdvance(delay,token){
+ if(V.timer)clearTimeout(V.timer);
+ V.timer=setTimeout(function(){
+  if(token===V.advToken&&V.playing){V.advToken++;advance()}},Math.max(0,delay))}
 function fmtTime(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
 function totalDur(){return V.steps.reduce(function(a,s){return a+stepDur(s)},0)}
 function clearTimers(){if(V.timer)clearTimeout(V.timer);if(V.safety)clearTimeout(V.safety);
  if(V.prog)clearInterval(V.prog);V.timer=V.safety=V.prog=null}
 function stopSpeech(){V.gen++;if(synth)synth.cancel()}
 function updatePlayBtn(){
- document.getElementById('vidPlay').textContent=askWaiting()?'🔊 再唸一次問題'
-  :(V.playing?'⏸ 暫停':'▶ 播放')}
+ document.getElementById('vidPlay').textContent=askWaiting()?'🔊 再唸'
+  :(V.playing?'⏸ 暫停':'▶ 播放');
+ var pill=document.getElementById('vidPaused');
+ if(pill)pill.style.display=(!V.playing&&V.started&&V.steps.length&&V.i<V.steps.length-1
+  &&!askWaiting()&&vidModal.classList.contains('open'))?'block':'none'}
 function updateTime(){var st=V.steps[V.i];
- document.getElementById('vidTime').textContent=
- (V.i===0?'原題':(st&&st.ask?'❓ 迷思問題':'第 '+(V.i+1)+' 幕'))
- +'（'+(V.i+1)+'／'+V.steps.length+'）· 約 '+fmtTime(totalDur())}
+ document.getElementById('vidTime').textContent=(V.i+1)+' / '+V.steps.length}
 function renderStep(){
  var st=V.steps[V.i];
  var board=document.getElementById('vidBoard');
@@ -2568,12 +2807,18 @@ function renderStep(){
   V.steps.map(function(x){return x.kind}),
   function(j){return j===0?'qrow':(V.steps[j].kind==='總結'?'sumrow':'')},
   function(st){return st.ask&&!askOnGlobal()});
- if(V.holdScroll&&V.playing){/* 學生往上捲回看時不搶捲動 */}
- else board.scrollTop=board.scrollHeight;
- var sub=document.getElementById('vidSub'),prev=V.i>0?V.steps[V.i-1]:null;
- sub.innerHTML=(prev?'<div class="sub-prev">'+prev.kind+'：'+colorizeSubst(String(prev.say).replace(/⚠\s*/g,''),prev.subst)+'</div>':'')
-  +'<div class="sub-now"><span class="hl-now">'+st.kind+'</span>　'+colorizeSubst(String(st.say).replace(/⚠\s*/g,''),st.subst)+'</div>';
+ /* 捲動位置由 renderCumulative 決定：停在底部才跟捲，捲回看不被拉走 */
+ /* 圖解只在真的需要時出現（天平／移項弧線／分配／去分母／驗算／對應圖／迷思對照），
+    一般步驟不放「左右兩邊」圖，避免與算式重複講同一件事 */
+ var nowDiag=board.querySelector('.brow.now .diag');
+ if(nowDiag&&(!/^(bal|fly|expand|denom|check|map|milk)/.test(st.anim||'')
+  ||st.inserted) /* 逐項展開行本身就是圖解，不再疊一張 */
+  &&!st.mis&&!/代入|驗算|代回/.test(plainText(st.eq)+' '+plainText(st.say)))
+  nowDiag.remove();
+ var sub=document.getElementById('vidSub');
+ sub.innerHTML='<div class="sub-now">'+colorizeSubst(shortSay(String(st.say).replace(/⚠\s*/g,'')),st.subst)+'</div>';
  sub.style.display=V.sub?'flex':'none';
+ sub.style.visibility=st.kind==='原題'?'hidden':'visible'; /* 原題幕不重複字幕，但保留高度不跳版 */
  updateKeyHint();
  document.querySelectorAll('#vidChapters button').forEach(function(b,j){
   b.classList.toggle('now',j===V.i);
@@ -2587,7 +2832,7 @@ function renderStep(){
  tr.querySelectorAll('.t-item').forEach(function(it,j){
   it.classList.toggle('now',j===V.i);
   if(j===V.i)tr.scrollTop=Math.max(0,it.offsetTop-tr.offsetTop-46)});
- tr.style.display=V.sub?'block':'none';
+ tr.style.display='block'; /* 字幕稿收在「⋯ 更多」裡 */
  document.getElementById('vidPrev').disabled=V.i===0;
  document.getElementById('vidNext').disabled=V.i===V.steps.length-1
   ||(askWaiting()&&!isTeacher());
@@ -2600,7 +2845,7 @@ function renderAsk(){
  box.className='on';box.innerHTML='';vidPanel.classList.add('asking');
  var idx=V.asks.indexOf(a)+1;
  box.appendChild(createAskCard(a,{
-  label:'第 '+idx+'／'+V.asks.length+' 題',
+  label:idx+'/'+V.asks.length,
   teacherSkip:isTeacher(),
   onSpeak:function(t){speakNow(t)},
   onAnswered:function(){renderStep()},
@@ -2614,11 +2859,11 @@ function advance(){
  if(next<V.steps.length){V.i=next;V.elapsed=0;renderStep();if(V.playing)startStep()}
  else{V.playing=false;clearTimers();stopSpeech();
   document.getElementById('vidSeek').value=(V.steps.length-1)*100;
-  document.getElementById('vidPlay').textContent='↺ 再看一次';updateTime()}}
+  document.getElementById('vidPlay').textContent='↺ 重播';updateTime()}}
 function startStep(){
  clearTimers();stopSpeech();
  var st=V.steps[V.i];V.dur=stepDur(st);V.stepStart=Date.now();
- var gen=V.gen;
+ var gen=V.gen,token=++V.advToken;
  /* 迷思提問：旁白唸題後自動暫停，等學生作答，不自問自答 */
  if(st.ask&&askOnGlobal()){
   document.getElementById('vidSeek').value=V.i*100;
@@ -2630,6 +2875,7 @@ function startStep(){
     synth.speak(u)},320)}
   return}
  V.prog=setInterval(function(){if(!V.playing||V.dragging)return;
+  if(synth&&synth.paused)synth.resume(); /* 長旁白被瀏覽器暫停時續播，不跳步 */
   var frac=Math.min(1,(V.elapsed+Date.now()-V.stepStart)/V.dur);
   document.getElementById('vidSeek').value=V.i*100+frac*100},120);
  if(synth&&!V.muted&&st.narr){
@@ -2637,19 +2883,24 @@ function startStep(){
    var u=new SpeechSynthesisUtterance(st.narr);
    u.lang='zh-TW';if(zhVoice)u.voice=zhVoice;u.rate=V.rate;u.pitch=1;
    var dwell=function(base){return Math.max(base,V.dur-V.elapsed-(Date.now()-V.stepStart))};
-   u.onend=function(){if(gen===V.gen&&V.playing){V.timer=setTimeout(advance,dwell(st.mis?1600:1000))}};
-   u.onerror=function(){if(gen===V.gen&&V.playing){V.timer=setTimeout(advance,dwell(600))}};
+   u.onend=function(){if(gen===V.gen&&V.playing)scheduleAdvance(dwell(st.mis?1600:1000),token)};
+   u.onerror=function(){if(gen===V.gen&&V.playing)scheduleAdvance(dwell(600),token)};
    synth.speak(u)},320);
-  V.safety=setTimeout(function(){if(gen===V.gen&&V.playing)advance()},
-   Math.max(V.dur*2.1,V.dur+7000));
+  /* 備援只在旁白真的沒聲音時才推進；旁白還在唸就等，絕不打斷跳步 */
+  var safetyDeadline=Date.now()+Math.max(V.dur*3,V.dur+20000);
+  var safetyCheck=function(){
+   if(token!==V.advToken||!V.playing)return;
+   if(synth&&synth.speaking&&Date.now()<safetyDeadline){
+    V.safety=setTimeout(safetyCheck,4000);return}
+   V.advToken++;advance()};
+  V.safety=setTimeout(safetyCheck,Math.max(V.dur*2.2,V.dur+8000));
  }else{
-  V.timer=setTimeout(function(){if(gen===V.gen&&V.playing)advance()},
-   Math.max(500,V.dur-V.elapsed))}}
+  scheduleAdvance(Math.max(500,V.dur-V.elapsed),token)}}
 function resetAsks(){V.asks.forEach(function(a){delete a._state})}
-function playVideo(){V.holdScroll=false;
+function playVideo(){V.holdScroll=false;V.started=true;
  if(V.i>=V.steps.length-1&&!V.playing&&V.elapsed>0){resetAsks();V.i=0;V.elapsed=0;renderStep()}
  V.playing=true;V.elapsed=0;updatePlayBtn();startStep()}
-function pauseVideo(){if(!V.playing)return;
+function pauseVideo(){V.advToken++;if(!V.playing)return;
  V.elapsed=Math.min(V.dur,V.elapsed+Date.now()-V.stepStart);
  V.playing=false;clearTimers();stopSpeech();updatePlayBtn()}
 function jumpTo(i,keepPlaying){
@@ -2658,10 +2909,15 @@ function jumpTo(i,keepPlaying){
  if(!isTeacher()&&askOnGlobal()){
   for(var j=0;j<V.steps.length;j++){var s=V.steps[j];
    if(s.ask&&!(s.ask._state&&s.ask._state.done)){if(i>j)i=j;break}}}
- V.i=i;V.elapsed=0;
+ V.i=i;V.elapsed=0;V.advToken++;
  clearTimers();stopSpeech();renderStep();
  if(keepPlaying&&V.playing)startStep();else{V.playing=false;updatePlayBtn()}}
-function closeVideo(){V.playing=false;clearTimers();stopSpeech();vidPanel.classList.remove('gated-vid');
+function closeVideo(){V.playing=false;V.advToken++;clearTimers();stopSpeech();vidPanel.classList.remove('gated-vid');
+ document.body.classList.remove('vid-lock');
+ if(V.pageY!=null&&vidModal.classList.contains('open'))window.scrollTo(0,V.pageY); /* 回到原本閱讀位置 */
+ var moreEl=document.getElementById('vidMore');if(moreEl)moreEl.classList.remove('open');
+ var moreBtn=document.getElementById('vidMoreBtn');
+ if(moreBtn){moreBtn.classList.remove('on');moreBtn.setAttribute('aria-expanded','false')}
  var askBox=document.getElementById('vidAsk');askBox.className='';askBox.innerHTML='';
  vidModal.classList.remove('open');
  if(document.fullscreenElement&&document.fullscreenElement===vidPanel)document.exitFullscreen()}
@@ -2675,29 +2931,36 @@ function applyHints(){
 function updateKeyHint(){
  var el=document.getElementById('vidKey');if(!el||!V.steps.length)return;
  var st=V.steps[V.i];if(!st)return;
- if(st.ask){el.textContent=isTeacher()?('🔑 迷思類型：'+st.ask.type)
-  :'🔑 先想一想：有同學的做法錯在哪裡？';return}
- var cue=st.chip?('這一步變動：'+plainText(st.chip)):('現在走到：'+ROUTE[stageIdx(st)]);
- el.textContent=V.hints[2]?('🔑 '+cue):'先想：這一步要變動哪一項？（提示3 看關鍵）'}
+ if(st.ask){el.textContent=isTeacher()?('🔑 '+st.ask.type):'🔑 錯在哪？';return}
+ var cue=st.chip?plainText(st.chip):ROUTE[stageIdx(st)];
+ el.textContent=V.hints[2]?('🔑 '+cue):'🔑 變動哪一項？'}
 document.querySelectorAll('#vidScaffold button[data-hint]').forEach(function(b){
  b.onclick=function(){var k=+b.dataset.hint;V.hints[k]=!V.hints[k];applyHints()}});
-document.getElementById('vidBoard').addEventListener('wheel',function(){V.holdScroll=true},{passive:true});
-document.getElementById('vidBoard').addEventListener('touchmove',function(){V.holdScroll=true},{passive:true});
+/* 讀者一觸碰／捲動／點按舞台就暫停自動推進，畫面停在讀者手上 */
+function userPause(){if(V.playing&&!askWaiting())pauseVideo()}
+document.getElementById('vidBoard').addEventListener('wheel',function(){V.holdScroll=true;userPause()},{passive:true});
+document.getElementById('vidBoard').addEventListener('touchmove',function(){V.holdScroll=true;userPause()},{passive:true});
+document.getElementById('vidStage').addEventListener('pointerdown',function(e){
+ if(e.target.closest('button,input,textarea,select,a,.ask-card,#vidGate'))return;
+ userPause()});
 function openVideo(video,lockOverride,unlockOverride){
+ var wasOpen=vidModal.classList.contains('open');
  closeVideo();
- V.video=video;V.steps=buildVideoSteps(video);V.asks=V.steps.asks||[];V.i=0;V.elapsed=0;V.playing=false;
+ if(!wasOpen)V.pageY=window.scrollY;
+ document.body.classList.add('vid-lock'); /* 背景頁面鎖定，不被捲走 */
+ V.video=video;V.steps=buildVideoSteps(video);V.asks=V.steps.asks||[];V.i=0;V.elapsed=0;V.playing=false;V.started=false;
  V.unlockFn=unlockOverride||video.unlock||null;
  document.getElementById('vidTitle').textContent=video.title;
+ document.getElementById('vidSource').textContent='p.'+video.page;
  V.holdScroll=false;
- var lvl=/評量|自我|檢核|挑戰/.test(video.title)?'light':(/隨堂|練習|表格列/.test(video.title)?'half':'full');
+ var lvl=/評量|自我|檢核|挑戰/.test(video.fullTitle||video.title)?'light':(/隨堂|練習|表格列/.test(video.fullTitle||video.title)?'half':'full');
  V.hints=lvl==='full'?[true,true,true]:(lvl==='half'?[true,true,false]:[false,true,false]);
- document.getElementById('vidLevel').textContent=(lvl==='full'?'鷹架：全示範（圖解全開）':(lvl==='half'?'鷹架：半示範（先看標記，關鍵自己想）':'鷹架：只給路線圖，提示逐層打開'))
-  +'・❓ 迷思提問 '+V.asks.length+' 題（播到會停下來問）';
+ document.getElementById('vidLevel').textContent='❓ '+V.asks.length;
  applyHints();syncAskToggle();
  var ch=document.getElementById('vidChapters');ch.innerHTML='';
  V.steps.forEach(function(st,j){var b=document.createElement('button');b.type='button';
-  b.textContent=st.ask?'❓ 迷思':st.kind;
-  b.title=st.ask?('迷思問題：'+st.ask.type+'——'+dispText(st.ask.q)):dispText(st.say);
+  b.textContent=st.kind;
+  b.title=st.ask?st.ask.type:dispText(st.say);
   if(st.mis)b.className='mis';if(st.ask)b.className='ask';
   b.onclick=function(){jumpTo(j,true)};ch.appendChild(b)});
  /* 進度條上的提問標記（？），可點跳到該提問 */
@@ -2706,20 +2969,18 @@ function openVideo(video,lockOverride,unlockOverride){
  V.steps.forEach(function(st,j){if(!st.ask)return;
   var mk=document.createElement('button');mk.type='button';mk.className='seek-mark';
   mk.textContent='？';mk.dataset.i=j;
-  mk.title='迷思問題：'+st.ask.type;
-  mk.setAttribute('aria-label','跳到迷思問題：'+st.ask.type);
+  mk.title=st.ask.type;
+  mk.setAttribute('aria-label','跳到提問：'+st.ask.type);
   mk.style.left=(V.steps.length>1?(j/(V.steps.length-1)*100):0)+'%';
   mk.onclick=function(){jumpTo(j,true)};
   wrap.appendChild(mk)});
  var tr=document.getElementById('vidTranscript');tr.innerHTML='';
  V.steps.forEach(function(st,j){var b=document.createElement('button');b.type='button';b.className='t-item';
-  b.innerHTML='<span class="t-lab">'+st.kind+'</span>'+colorizeSubst(String(st.say).replace(/⚠\s*/g,''),st.subst);
+  b.innerHTML='<span class="t-lab">'+st.kind+'</span>'+colorizeSubst(shortSay(String(st.say).replace(/⚠\s*/g,'')),st.subst);
   b.onclick=function(){jumpTo(j,true)};tr.appendChild(b)});
  var seek=document.getElementById('vidSeek');
  seek.max=(V.steps.length-1)*100;seek.value=0;
- document.getElementById('vidNote').textContent=synth
-  ?'旁白使用裝置的中文語音；沒有聲音時可看字幕與動畫，或按「旁白」切換靜音。'
-  :'此裝置沒有語音功能，請看字幕與動畫跟著步驟學。';
+ document.getElementById('vidNote').textContent=synth?'旁白：裝置中文語音。':'無語音，看字幕。';
  document.getElementById('vidGateQ').innerHTML=V.steps[0]?V.steps[0].eq:'';
  vidModal.classList.add('open');renderStep();
  var locked=lockOverride?lockOverride():(video.locked?video.locked():false);
@@ -2747,8 +3008,7 @@ document.getElementById('vidReplay').onclick=function(){
  resetAsks();V.i=0;V.elapsed=0;renderStep();playVideo()};
 /* 教師模式：互動提問開／關（關閉＝純播放投影講解） */
 function syncAskToggle(){
- var label='❓ 互動提問：'+(askOnGlobal()?'開':'關')
-  +(isTeacher()?'':'（教師可關）');
+ var label='❓ 提問：'+(askOnGlobal()?'開':'關');
  document.getElementById('vidAskToggle').textContent=label;
  document.getElementById('vidAskToggle').classList.toggle('on',askOnGlobal());
  var hb=document.getElementById('askModeBtn');if(hb)hb.textContent=label;
@@ -2765,21 +3025,36 @@ document.getElementById('modeBtn').addEventListener('click',syncAskToggle);
 syncAskToggle();
 var seekEl=document.getElementById('vidSeek');
 seekEl.addEventListener('pointerdown',function(){V.dragging=true});
-seekEl.addEventListener('pointerup',function(){V.dragging=false});
-seekEl.addEventListener('input',function(){jumpTo(Math.round(+seekEl.value/100),true)});
-(function(){var wrap=document.getElementById('vidSpeeds');
- [0.75,1,1.25,1.5].forEach(function(r){var b=document.createElement('button');b.type='button';
-  b.textContent=r+'×';if(r===1)b.className='on';
-  b.onclick=function(){V.rate=r;
-   wrap.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
-   b.classList.add('on');V.elapsed=0;updateTime();
-   if(V.playing)startStep()};
-  wrap.appendChild(b)})})();
+seekEl.addEventListener('input',function(){V.dragging=true;
+ document.getElementById('vidTime').textContent=
+  (Math.round(+seekEl.value/100)+1)+' / '+V.steps.length}); /* 拖曳只預覽，不跳步 */
+seekEl.addEventListener('change',function(){V.dragging=false;
+ jumpTo(Math.round(+seekEl.value/100),true)}); /* 放開才跳一次 */
+(function(){var wrap=document.getElementById('vidSpeeds'),rates=[1,1.25,1.5,0.75],ri=0;
+ var b=document.createElement('button');b.type='button';b.textContent='1×';
+ b.title='倍速（點按切換）';b.setAttribute('aria-label','倍速，點按切換');
+ b.onclick=function(){ri=(ri+1)%rates.length;V.rate=rates[ri];
+  b.textContent=rates[ri]+'×';updateTime()}; /* 倍速下一幕生效，不重播這一幕 */
+ wrap.appendChild(b)})();
 document.getElementById('vidMute').onclick=function(){V.muted=!V.muted;
  this.textContent=V.muted?'🔇 靜音':'🔊 旁白';this.classList.toggle('on',V.muted);
- V.elapsed=0;if(V.playing)startStep();else stopSpeech()};
+ if(V.muted){stopSpeech();
+  if(V.playing&&!curAsk())scheduleAdvance(
+   Math.max(800,V.dur-V.elapsed-(Date.now()-V.stepStart)),V.advToken)}
+ else if(V.playing&&!curAsk())startStep();else stopSpeech()};
 document.getElementById('vidSubBtn').onclick=function(){V.sub=!V.sub;
  this.classList.toggle('on',V.sub);renderStep()};
+var vidMore=document.getElementById('vidMore'),vidMoreBtn=document.getElementById('vidMoreBtn');
+vidMoreBtn.onclick=function(){var open=vidMore.classList.toggle('open');
+ vidMoreBtn.setAttribute('aria-expanded',open?'true':'false');
+ vidMoreBtn.classList.toggle('on',open)};
+document.getElementById('vidStage').addEventListener('click',function(){
+ vidMore.classList.remove('open');vidMoreBtn.classList.remove('on');
+ vidMoreBtn.setAttribute('aria-expanded','false')});
+document.getElementById('vidRouteToggle').onclick=function(){
+ this.classList.toggle('on',vidPanel.classList.toggle('show-route'))};
+document.getElementById('vidStructToggle').onclick=function(){
+ this.classList.toggle('on',vidPanel.classList.toggle('show-struct'))};
 document.getElementById('vidFs').onclick=function(){
  if(document.fullscreenElement)document.exitFullscreen();
  else if(vidPanel.requestFullscreen)vidPanel.requestFullscreen()};
