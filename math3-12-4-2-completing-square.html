@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Iansui&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
-<title>數學3 第12回 4-2 配方法與公式解・互動式影片講解</title>
+<title>數學3 第12回 4-2 配方法與公式解・逐步講解</title>
 <style>
 *{box-sizing:border-box}
 :root{--blue:#0b84c4;--blue2:#4db3e8;--pink:#d81b8c;--green:#0a9b7a;--orange:#e8860c;--ink:#222;
@@ -19,14 +19,37 @@ button.on,button.primary{background:var(--blue);color:#fff;border-color:var(--bl
 #bar{position:sticky;top:0;z-index:60;background:#fff;border-bottom:3px solid var(--blue2);display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px}
 #bar .ttl{font-weight:900;color:#0878ad;margin-right:auto;font-size:.98em}
 #bar .ver{font-size:.72em;color:#888;font-weight:500;display:block}
-#bar button{min-height:36px;padding:2px 12px;font-size:.9em}
+#bar button{min-height:36px;padding:2px 12px;font-size:.9em;flex:0 0 auto}
+@media(max-width:760px){#bar{flex-wrap:nowrap}#bar .ttl{font-size:.9em;min-width:0}}
 main{max-width:1080px;margin:12px auto 40px;padding:0 10px}
 .intro{background:#fff;border-radius:14px;padding:14px 18px;box-shadow:0 4px 18px rgba(20,90,140,.15);margin-bottom:14px}
 .intro h1{margin:0 0 4px;font-size:clamp(21px,4vw,30px);color:#0b6fa8}
 .intro p{margin:2px 0;color:#444}
-h2.sec{color:#0b6fa8;margin:20px 2px 8px;font-size:1.15em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 16px rgba(20,90,140,.14);text-align:left;width:100%;height:100%}
+h2.sec{color:#111;margin:14px 0 6px;font-size:1.08em}
+.sheet{background:#fff;border-radius:6px;box-shadow:0 6px 24px rgba(20,60,90,.22);padding:22px clamp(14px,3.5vw,38px) 16px;margin-bottom:22px}
+.sheethead{border-bottom:3px double #333;padding-bottom:8px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.sheethead .big{font-size:clamp(26px,4.5vw,40px);font-weight:900;letter-spacing:.02em}
+.sheethead .range{font-weight:700}
+.sheethead .who{margin-left:auto;color:#333;font-weight:500}
+.hint{color:#0b6fa8;font-weight:700;margin:8px 0 2px;font-size:.95em}
+.examcols{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.examcols>.colR{border-left:1.5px solid #bbb;padding-left:34px;margin-left:-17px}
+@media(max-width:760px){.examcols{grid-template-columns:1fr}.examcols>.colR{border-left:none;padding-left:0;margin-left:0}}
+.qblock{position:relative;display:block;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:10px;padding:10px 8px 32px;margin:2px 0 10px;min-height:0}
+.qblock:hover,.qblock:focus-visible{border-color:var(--blue2);background:#f4fbff}
+.qblock img{width:100%;height:auto;display:block;pointer-events:none}
+.qblock .tag{position:absolute;right:8px;bottom:6px;background:#e1f2fc;color:#0b5e8a;border-radius:999px;padding:1px 12px;font-size:.8em;font-weight:800}
+.qblock .st{position:absolute;left:10px;bottom:8px;font-size:.8em;font-weight:800;color:#999}
+.qblock .st.done{color:var(--green)}.qblock .st.doing{color:var(--orange)}
+.qblock .tans{display:none;position:absolute;left:10px;bottom:26px;background:#fdf3e3;border:1.5px solid #f2c879;border-radius:8px;padding:2px 10px;font-weight:800;font-size:.9em}
+body.teacher .qblock .tans{display:block}
+.groupnote{font-weight:700;margin:12px 0 2px}
+.sheetfoot{text-align:center;color:#666;font-size:.85em;border-top:1px solid #ddd;padding-top:8px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border-radius:14px;padding:14px 12px;box-shadow:0 4px 16px rgba(20,90,140,.14);text-align:center;width:100%;height:100%;min-height:76px;font-size:1.08em}
+.card .st{display:block;margin-top:4px;font-size:.78em;font-weight:700;color:#999}
+.card .st.done{color:var(--green)}
+.card .st.doing{color:var(--orange)}
 .card img{width:100%;height:150px;object-fit:contain;object-position:top;background:#fff;border:1px solid #e3eef5;border-radius:8px}
 .card .no{font-weight:900;color:#0878ad}
 .card .pts{color:#888;font-size:.82em;margin-left:6px}
@@ -41,14 +64,14 @@ body.teacher .card .tans{display:block}
 .modes{margin-left:auto;display:flex;gap:6px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
 @media(max-width:760px){.cols{grid-template-columns:1fr}}
-.shot{width:100%;border:1.5px solid #d7e8f2;border-radius:10px;background:#fff;cursor:zoom-in}
+.shot{width:100%;max-height:44vh;object-fit:contain;object-position:top;border:1.5px solid #d7e8f2;border-radius:10px;background:#fff;cursor:zoom-in}
 .shotcap{color:#888;font-size:.8em;text-align:center;margin:2px 0 8px}
 .idea{background:#eaf6fd;border-left:5px solid var(--blue2);border-radius:8px;padding:8px 14px;font-weight:700;color:#0b5e8a}
-.ladder{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.ladder span{background:#f0f0f0;color:#777;border-radius:999px;padding:2px 12px;font-size:.88em;font-weight:700}
+.ladder{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.ladder span{background:#f0f0f0;color:#777;border-radius:999px;padding:1px 9px;font-size:.78em;font-weight:700}
 .ladder span.done{background:#cdeffd;color:#0b5e8a}
 .ladder span.cur{background:var(--orange);color:#fff}
-.diag{background:#fffdf5;border:1.5px dashed #f2c879;border-radius:12px;padding:8px;text-align:center;min-height:150px}
+.diag{background:#fffdf5;border:1.5px dashed #f2c879;border-radius:12px;padding:6px;text-align:center}
 .diag svg{max-width:100%;height:auto}
 .diag table{margin:6px auto;border-collapse:collapse;font-size:.95em}
 .diag td,.diag th{border:1.5px solid #bfe3f7;padding:4px 14px}
@@ -75,7 +98,13 @@ sup{font-size:.68em}
 .crow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 .crow+.crow{margin-top:6px;font-size:.88em}
 .crow select{font:inherit;border:2px solid var(--blue2);border-radius:999px;padding:4px 8px;background:#fff;color:#0878ad;font-weight:700;min-height:40px}
-#playBtn{min-width:118px;font-size:1.05em}
+#playBtn{min-width:118px;min-height:52px;font-size:1.05em}
+#sNext{flex:1 1 150px;min-height:58px;font-size:1.18em}
+#sPrev,#moreBtn{min-height:58px;padding:3px 18px}
+#modeBtn{min-height:44px}
+#moreMenu{display:none;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#moreMenu.show{display:flex}
+#moreMenu button{min-height:46px}
 input[type=range]{flex:1 1 120px;accent-color:var(--blue);min-height:40px}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;overflow:auto;padding:14px}
 #zoom.show{display:block}
@@ -86,24 +115,20 @@ input[type=range]{flex:1 1 120px;accent-color:var(--blue);min-height:40px}
 </style></head><body>
 <header id="bar">
  <div class="ttl">數學3 第12回 4-2 配方法與公式解
- <span class="ver">版本：12/31・口語仿手寫・圖解版（原卷截圖＋逐步顯示）</span></div>
+ <span class="ver">版本：12/31 13:34・逐步為主版（原卷排版＋逐步講解，影片為輔）</span></div>
  <button id="teacherBtn" type="button">🎒 學生模式</button>
 </header>
 <main>
 <section id="home">
- <div class="intro"><h1>逐題講解：影片或逐步顯示，自己選</h1>
- <p>每一題都附原卷逐題截圖（粉紅答案已清除，點圖可放大）。可以按「影片講解」聽老師口語一步步講，也可以切「逐步顯示」自己按下一步慢慢看，不用看影片。</p>
- <p>學生模式不會先露答案；答案在最後一步才出現。</p></div>
  <div id="list"></div>
 </section>
 <section id="player">
  <div class="stage">
   <div class="phead">
-   <button id="backBtn" type="button">← 題目列表</button>
+   <button id="backBtn" type="button">← 回考卷</button>
    <span class="no" id="pNo"></span><span class="pill" id="pill"></span>
    <div class="modes">
-    <button id="modeVideo" type="button">🎬 影片講解</button>
-    <button id="modeStep" type="button">👆 逐步顯示</button>
+    <button id="modeBtn" type="button">🎬 看影片講解</button>
    </div>
   </div>
   <div class="cols">
@@ -141,13 +166,17 @@ input[type=range]{flex:1 1 120px;accent-color:var(--blue);min-height:40px}
    </div>
    <div id="stepCtl">
     <div class="crow">
-     <button id="sReset" type="button">↺ 收起重來</button>
      <button id="sPrev" type="button">← 上一步</button>
+     <span class="pill" id="pill2"></span>
      <button id="sNext" class="primary" type="button">下一步 →</button>
-     <button id="sAll" type="button">顯示全部</button>
-     <button id="sRead" type="button">🔊 朗讀這一步</button>
+     <button id="moreBtn" type="button" aria-haspopup="true">⋯ 更多</button>
     </div>
-    <div class="crow"><span style="color:#888">也可以用鍵盤 ← → 換步</span></div>
+    <div id="moreMenu">
+     <button id="sAll" type="button">顯示全部</button>
+     <button id="sReset" type="button">↺ 收起重來</button>
+     <button id="sRead" type="button">🔊 朗讀這一步</button>
+     <button id="sVideo" type="button">🎬 看影片講解</button>
+    </div>
    </div>
   </div>
  </div>
@@ -4339,7 +4368,7 @@ IMG['k2']=IMG_k2;
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('m42_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem('m42_'+k,JSON.stringify(v))}catch(e){}}};
-let teacher=false, cur=-1, view=store.get('view','video');
+let teacher=false, cur=-1, view='step', examScroll=0;
 let revealed=0, sentence=0, playing=false, finished=false, gen=0, timer=null, lastPlayTap=0;
 let voiceKind=store.get('voice','female'), speed=store.get('speed',1), muted=false;
 const Q=DATA;
@@ -4413,15 +4442,31 @@ function diagSVG(d,stage){
  return ''}
  /* ---------- list ---------- */
 function renderList(){
- let html='',lastSec='';
- Q.forEach((item,i)=>{
-  if(item.sec!==lastSec){if(lastSec)html+='</div>';html+=`<h2 class="sec">${item.sec}</h2><div class="grid">`;lastSec=item.sec}
-  html+=`<button class="card" data-open="${i}" aria-label="開啟${item.no}講解">
-   <img src="${IMG[item.id]}" alt="${item.no}原卷截圖（已清除答案）" loading="lazy">
-   <div><span class="no">${item.no}</span><span class="pts">${item.pts}</span></div>
-   <div class="idea">${esc(item.idea)}</div>
-   <div class="tans">答案：${item.ans}<br><small>${esc(item.teacher)}</small></div></button>`});
- html+='</div>';$('list').innerHTML=html;
+ const block=i=>{const item=Q[i],pr=store.get('prog_'+item.id,null);
+  const st=!pr?'':(pr.finished||pr.revealed>=item.steps.length)?'<span class="st done">✓ 已完成</span>'
+    :(pr.revealed>0?'<span class="st doing">● 看到第 '+pr.revealed+' / '+item.steps.length+' 步</span>':'');
+  return `<button class="qblock" data-open="${i}" aria-label="開啟${item.sec}${item.no}逐步講解">
+   <img src="${IMG[item.id]}" alt="${item.no}原卷截圖（已清除粉紅答案）" loading="lazy">
+   ${st}<span class="tans">答案：${item.ans}</span><span class="tag">逐步講解 →</span></button>`};
+ const range=(a,b)=>{let h='';for(let i=a;i<=b;i++)h+=block(i);return h};
+ $('list').innerHTML=
+ `<div class="sheet">
+   <div class="sheethead"><span class="big">12／數學（三）</span>
+    <span class="range">範圍 4-2 配方法與公式解</span>
+    <span class="who">＿＿年＿＿班＿＿號　姓名＿＿＿＿</span></div>
+   <p class="hint">點任一題，直接看逐步講解（想聽老師講，進去再按「看影片講解」）。學生模式不露答案。</p>
+   <div class="examcols">
+    <div>${range(0,5)}</div>
+    <div class="colR">${range(6,8)}<p class="groupnote">請閱讀下列敘述後，回答第10～11題：</p>${range(9,10)}</div>
+   </div>
+   <div class="sheetfoot">背面有試題 ↓</div>
+  </div>
+  <div class="sheet">
+   <div class="examcols">
+    <div>${block(11)}<h2 class="sec">二、填空題：每格 5 分，共 35 分</h2>${range(12,18)}</div>
+    <div class="colR"><h2 class="sec">三、計算題：共 17 分</h2>${range(19,20)}</div>
+   </div>
+  </div>`;
  document.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>openQ(+el.dataset.open)));
 }
  /* ---------- player render ---------- */
@@ -4440,15 +4485,17 @@ function render(){
  const showAns=teacher||revealed>=n;
  $('ansBox').className='ansbox'+(showAns?' show':'');
  $('ansBox').innerHTML=showAns?('答案：'+item.ans+(teacher?'<br><small>老師提醒：'+esc(item.teacher)+'</small>':'')):'';
- $('pill').textContent='第 '+eff+' / '+n+' 步';
+ $('pill').textContent='第 '+eff+' / '+n+' 步';$('pill2').textContent='第 '+eff+' / '+n+' 步';
  $('seek').max=n;$('seek').value=eff;
  $('playBtn').textContent=playing?'⏸ 暫停':(finished?'✓ 講完了':'▶ 播放講解');
  $('videoCtl').style.display=view==='video'?'':'none';
  $('stepCtl').style.display=view==='step'?'':'none';
- $('modeVideo').className=view==='video'?'on':'';$('modeStep').className=view==='step'?'on':'';
+ $('modeBtn').textContent=view==='video'?'👆 回逐步步驟':'🎬 看影片講解';
+ $('modeBtn').className=view==='video'?'primary':'';
  $('subtitle').style.display=view==='video'?'':'none';
- $('prevBtn').disabled=eff<=0;$('nextBtn').disabled=eff>=n;
- $('sPrev').disabled=eff<=0;$('sNext').disabled=eff>=n;
+ $('prevBtn').disabled=revealed<=0;$('nextBtn').disabled=revealed>=n;
+ $('sPrev').disabled=revealed<=0;
+ $('sNext').textContent=eff>=n?(cur<Q.length-1?'下一題 →':'✓ 回考卷'):(eff===0?'開始第一步 →':'下一步 →');
  if(eff>0){const curEl=document.querySelector('.step.cur');if(curEl&&view==='step')curEl.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 function saveProg(){if(cur>=0)store.set('prog_'+q().id,{revealed,sentence,finished})}
@@ -4484,7 +4531,7 @@ function advance(){
  if(sentence<sents.length-1){sentence++;saveProg();speakCurrent();return}
  if(revealed<item.steps.length){revealed++;sentence=0;saveProg();speakCurrent();return}
  playing=false;finished=true;sentence=sents.length-1;saveProg();render();
- $('subtitle').textContent='講完了。可以按「重播」再看一次，或切到逐步顯示自己複習。';
+ $('subtitle').textContent='講完了。可以按「重播」再看一次，或按「回逐步步驟」自己複習。';
 }
 function pause(){playing=false;stopSpeech();saveProg();render()}
 function play(){
@@ -4495,25 +4542,25 @@ function play(){
  speakCurrent();
 }
 function replay(){stopSpeech();revealed=1;sentence=0;finished=false;playing=true;saveProg();speakCurrent()}
-function seekTo(step){
+function seekTo(step,markDone){
  stopSpeech();revealed=Math.max(0,Math.min(q().steps.length,step));sentence=0;
- finished=revealed>=q().steps.length&&view==='step'?finished:false;
- if(revealed<q().steps.length)finished=false;
+ finished=revealed>=q().steps.length?!!markDone:false;
  saveProg();
  if(playing&&revealed>0)speakCurrent();else{playing=false;render();
   $('subtitle').textContent=revealed>0?q().steps[revealed-1].say:'先看原卷題目，再按播放。'}
 }
-function setView(v){if(view===v)return;pause();view=v;store.set('view',v);render();
+function setView(v){if(view===v)return;pause();view=v;$('moreMenu').className='';render();
  $('subtitle').textContent=revealed>0?q().steps[Math.min(revealed,q().steps.length)-1].say:'先看原卷題目，再按播放。'}
 function openQ(i){
- stopSpeech();playing=false;cur=i;
+ if($('home').style.display!=='none')examScroll=window.scrollY||0;
+ stopSpeech();playing=false;cur=i;view='step';$('moreMenu').className='';
  const p=store.get('prog_'+q().id,{revealed:0,sentence:0,finished:false});
  revealed=Math.min(p.revealed||0,q().steps.length);sentence=p.sentence||0;finished=!!p.finished&&revealed>=q().steps.length;
  $('home').style.display='none';$('player').style.display='block';
- $('subtitle').textContent=revealed>0?'上次看到第 '+revealed+' 步，按播放從這一句接著講，或按重播從頭。':'先看原卷題目，再按播放。';
+ $('subtitle').textContent=revealed>0?'上次看到第 '+revealed+' 步。':'先看原卷題目，再按播放。';
  render();window.scrollTo(0,0);
 }
-function closeQ(){pause();saveProg();cur=-1;$('player').style.display='none';$('home').style.display='';renderList();window.scrollTo(0,0)}
+function closeQ(){pause();saveProg();cur=-1;$('player').style.display='none';$('home').style.display='';renderList();window.scrollTo(0,examScroll)}
  /* ---------- events ---------- */
 document.addEventListener('DOMContentLoaded',()=>{
  renderList();
@@ -4522,17 +4569,20 @@ document.addEventListener('DOMContentLoaded',()=>{
    $('teacherBtn').textContent=teacher?'👩‍🏫 教師模式':'🎒 學生模式';$('teacherBtn').className=teacher?'on':'';
    renderList();if(cur>=0)render()});
  $('backBtn').addEventListener('click',closeQ);
- $('modeVideo').addEventListener('click',()=>setView('video'));
- $('modeStep').addEventListener('click',()=>setView('step'));
+ $('modeBtn').addEventListener('click',()=>setView(view==='video'?'step':'video'));
+ $('sVideo').addEventListener('click',()=>setView('video'));
+ $('moreBtn').addEventListener('click',()=>{$('moreMenu').className=$('moreMenu').className==='show'?'':'show'});
  $('playBtn').addEventListener('click',play);
  $('replayBtn').addEventListener('click',replay);
  $('prevBtn').addEventListener('click',()=>seekTo(revealed-1));
  $('nextBtn').addEventListener('click',()=>seekTo(revealed+1));
  $('seek').addEventListener('change',e=>seekTo(+e.target.value));
  $('sPrev').addEventListener('click',()=>seekTo(revealed-1));
- $('sNext').addEventListener('click',()=>seekTo(revealed+1));
- $('sAll').addEventListener('click',()=>seekTo(q().steps.length));
- $('sReset').addEventListener('click',()=>seekTo(0));
+ $('sNext').addEventListener('click',()=>{
+   if(effRevealed()>=q().steps.length){saveProg();if(cur<Q.length-1)openQ(cur+1);else closeQ()}
+   else seekTo(revealed+1,true)});
+ $('sAll').addEventListener('click',()=>{$('moreMenu').className='';seekTo(q().steps.length,true)});
+ $('sReset').addEventListener('click',()=>{$('moreMenu').className='';seekTo(0)});
  $('sRead').addEventListener('click',()=>{
    if(revealed===0)return;stopSpeech();const myGen=++gen;
    if(!window.speechSynthesis)return;
@@ -4548,7 +4598,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    $('muteBtn').className=muted?'on':'';if(playing)speakCurrent()});
  document.addEventListener('keydown',e=>{
    if(cur<0)return;
-   if(e.key==='ArrowRight')seekTo(revealed+1);
+   if(e.key==='ArrowRight'){if(view==='step')$('sNext').click();else seekTo(revealed+1)}
    else if(e.key==='ArrowLeft')seekTo(revealed-1);
    else if(e.key===' '&&view==='video'){e.preventDefault();play()}});
  let zoomScale=1;
